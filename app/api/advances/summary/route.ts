@@ -52,11 +52,7 @@ export async function GET(request: Request) {
 
       const advances = (await localPrisma.advance.findMany({
         where: { type: 'CASH_ADVANCE' },
-        include: {
-          payments: {
-            where: { payrollId: { not: null } },
-          },
-        },
+        include: { payments: true },
       })) as (Awaited<ReturnType<typeof localPrisma.advance.findMany>>[number] & {
         payments: Array<{
           id: string;
@@ -110,9 +106,6 @@ export async function GET(request: Request) {
       },
       include: {
         payments: {
-          where: {
-            payrollId: { not: null },
-          },
           orderBy: { paymentDate: 'asc' },
           include: {
             payroll: {
@@ -162,7 +155,9 @@ export async function GET(request: Request) {
         entries.push({
           id: payment.id,
           date: new Date(payment.paymentDate).toISOString(),
-          description: `Payroll Deduction${periodLabel}`,
+          description: payment.payroll
+            ? `Payroll Deduction${periodLabel}`
+            : payment.notes || 'Cash Payment',
           type: 'CREDIT',
           amount: payment.amount,
           runningBalance: 0,
