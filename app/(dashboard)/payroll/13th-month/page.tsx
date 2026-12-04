@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ChevronDown, ChevronRight, Loader2 } from 'lucide-react';
+import { ChevronDown, ChevronRight, FileDown, FileSpreadsheet, Loader2 } from 'lucide-react';
+import * as XLSX from 'xlsx';
+import { jsPDF } from 'jspdf';
 import {
   Card,
   CardContent,
@@ -90,6 +92,159 @@ export default function ThirteenthMonthPayPage() {
       currency: 'PHP',
     }).format(amount);
 
+  const exportExcel = () => {
+    if (rows.length === 0) return;
+
+    try {
+      const summaryRows: Array<{
+        'No.': number | string;
+        'Employee No.': number | string;
+        'Employee Name': string;
+        'Basic Salary Earned': number;
+        '13th Month Pay': number;
+      }> = rows.map((row, index) => ({
+        'No.': index + 1,
+        'Employee No.': row.employeeNumber ?? '',
+        'Employee Name': row.fullName,
+        'Basic Salary Earned': row.basicSalaryEarned,
+        '13th Month Pay': row.thirteenthMonthPay,
+      }));
+      summaryRows.push({
+        'No.': '',
+        'Employee No.': '',
+        'Employee Name': 'TOTAL',
+        'Basic Salary Earned': totalBasicSalary,
+        '13th Month Pay': totalThirteenthMonthPay,
+      });
+      const summarySheet = XLSX.utils.json_to_sheet(summaryRows);
+      summarySheet['!cols'] = [{ wch: 6 }, { wch: 12 }, { wch: 35 }, { wch: 20 }, { wch: 18 }];
+
+      const monthlyRows = rows.flatMap((row) =>
+        row.monthly.map((entry) => ({
+          'Employee No.': row.employeeNumber ?? '',
+          'Employee Name': row.fullName,
+          Month: MONTH_NAMES[entry.month - 1],
+          'Basic Salary Earned': entry.basicSalary,
+          '13th Month Share': entry.basicSalary / 12,
+        }))
+      );
+      const monthlySheet = XLSX.utils.json_to_sheet(monthlyRows);
+      monthlySheet['!cols'] = [{ wch: 12 }, { wch: 35 }, { wch: 10 }, { wch: 20 }, { wch: 18 }];
+
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, summarySheet, '13th Month Pay');
+      XLSX.utils.book_append_sheet(workbook, monthlySheet, 'Monthly Breakdown');
+      XLSX.writeFile(workbook, `13th_Month_Pay_${year}.xlsx`);
+    } catch (err) {
+      console.error('Error exporting excel:', err);
+    }
+  };
+
+  const exportPdf = () => {
+    if (rows.length === 0) return;
+
+    try {
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'legal' });
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const fmt = (amount: number) =>
+        amount.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(14);
+      doc.text('13th Month Pay Report', 10, 14);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      doc.setTextColor(120, 120, 120);
+      doc.text(
+        `Year: ${year}    Generated: ${new Date().toLocaleDateString('en-PH', {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+        })}`,
+        10,
+        20
+      );
+      doc.setTextColor(0, 0, 0);
+
+      const headers = ['No.', 'Employee No.', 'Employee Name', 'Basic Salary Earned', '13th Month Pay'];
+      const colWidths = [12, 26, 82, 42, 42];
+      const numericCols = [3, 4];
+
+      const fitText = (text: string, maxWidth: number): string => {
+        const available = maxWidth - 2;
+        if (doc.getTextWidth(text) <= available) return text;
+        let truncated = text;
+        while (truncated.length > 0 && doc.getTextWidth(truncated + '...') > available) {
+          truncated = truncated.slice(0, -1);
+        }
+        return truncated ? `${truncated}...` : '';
+      };
+
+      let yPos = 26;
+
+      const drawTableHeader = () => {
+        doc.setFillColor(240, 240, 240);
+        doc.rect(10, yPos, pageWidth - 20, 7, 'F');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        let xPos = 10;
+        headers.forEach((header, colIndex) => {
+          if (numericCols.includes(colIndex)) {
+            doc.text(header, xPos + colWidths[colIndex] - 1.5, yPos + 5, { align: 'right' });
+          } else {
+            doc.text(header, xPos + 1, yPos + 5);
+          }
+          xPos += colWidths[colIndex];
+        });
+        doc.setFont('helvetica', 'normal');
+        yPos += 7;
+      };
+
+      const drawRow = (cells: string[]) => {
+        let xPos = 10;
+        cells.forEach((cell, colIndex) => {
+          if (numericCols.includes(colIndex)) {
+            doc.text(cell, xPos + colWidths[colIndex] - 1.5, yPos + 5, { align: 'right' });
+          } else {
+            doc.text(fitText(cell, colWidths[colIndex]), xPos + 1, yPos + 5);
+          }
+          xPos += colWidths[colIndex];
+        });
+        yPos += 6;
+      };
+
+      drawTableHeader();
+
+      rows.forEach((row, index) => {
+        if (yPos > pageHeight - 20) {
+          doc.addPage('legal', 'portrait');
+          yPos = 12;
+          drawTableHeader();
+        }
+        drawRow([
+          String(index + 1),
+          row.employeeNumber === null ? '—' : String(row.employeeNumber),
+          row.fullName,
+          fmt(row.basicSalaryEarned),
+          fmt(row.thirteenthMonthPay),
+        ]);
+      });
+
+      if (yPos > pageHeight - 20) {
+        doc.addPage('legal', 'portrait');
+        yPos = 12;
+        drawTableHeader();
+      }
+      doc.setFont('helvetica', 'bold');
+      drawRow(['', '', 'TOTAL', fmt(totalBasicSalary), fmt(totalThirteenthMonthPay)]);
+
+      doc.save(`13th_Month_Pay_${year}.pdf`);
+    } catch (err) {
+      console.error('Error exporting pdf:', err);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <Card>
@@ -116,6 +271,22 @@ export default function ThirteenthMonthPayPage() {
                 </option>
               ))}
             </select>
+            <button
+              onClick={exportExcel}
+              disabled={loading || rows.length === 0}
+              className="flex items-center gap-2 rounded-md border border-input bg-background px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <FileSpreadsheet className="h-4 w-4" />
+              Excel
+            </button>
+            <button
+              onClick={exportPdf}
+              disabled={loading || rows.length === 0}
+              className="flex items-center gap-2 rounded-md border border-input bg-background px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <FileDown className="h-4 w-4" />
+              PDF
+            </button>
           </div>
         </CardContent>
       </Card>

@@ -684,7 +684,8 @@ export default function JournalPage() {
                 )
               ) : (
                 entries.map(entry => {
-                  const total = (entry.lines || []).reduce((sum: number, l: any) => sum + (l.debit || 0), 0);
+                  const totalDebit = (entry.lines || []).reduce((sum: number, l: any) => sum + (l.debit || 0), 0);
+                  const totalCredit = (entry.lines || []).reduce((sum: number, l: any) => sum + (l.credit || 0), 0);
                   const isSelected = selectedIds.has(entry.id);
                   return (
                     <TableRow key={entry.id} className={isSelected ? 'bg-muted/50' : ''}>
@@ -699,7 +700,11 @@ export default function JournalPage() {
                       <TableCell>{formatManilaDate(entry.date)}</TableCell>
                       <TableCell className="font-mono text-sm">{entry.reference || '-'}</TableCell>
                       <TableCell>{entry.description}</TableCell>
-                      <TableCell className="text-right font-medium">₱{total.toLocaleString()}</TableCell>
+                      <TableCell className="text-right font-medium">
+                      <span className={Math.abs(totalDebit - totalCredit) < 0.01 ? 'text-green-600' : 'text-red-600'}>
+                        ₱{totalDebit.toLocaleString()} / ₱{totalCredit.toLocaleString()}
+                      </span>
+                    </TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-2">
                           <Button 

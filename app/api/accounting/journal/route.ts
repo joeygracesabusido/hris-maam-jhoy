@@ -3,17 +3,6 @@ import prisma from '@/lib/prisma';
 import { Prisma } from '@prisma/client';
 import { retryableTransaction } from '@/lib/prisma-transaction';
 
-type JournalEntryWithLines = Prisma.JournalEntryGetPayload<{
-  include: {
-    lines: {
-      include: {
-        account: true;
-        subsidiaryLedger: true;
-      };
-    };
-  };
-}>;
-
 export async function POST(request: Request) {
   try {
     const body = await request.json();
@@ -137,41 +126,46 @@ export async function GET(request: Request) {
       where.branchId = branchId;
     }
 
-    // Fetch entries with line + account detail. One corrupted JournalLine
-    // (orphaned account or non-Float debit/credit) would otherwise 500 the
-    // whole list. On inconsistency/conversion errors, fall back to entries
-    // without line includes so the journal stays readable (UI renders
-    // "Unknown Account" for missing accounts). See AGENTS.md orphaned-lines note.
-    let entries: JournalEntryWithLines[] = [];
-    try {
-      entries = await prisma.journalEntry.findMany({
-        where,
-        include: {
-          lines: {
-            include: {
-              account: true,
-              subsidiaryLedger: true,
-            },
-          },
-        },
-        orderBy: { date: 'desc' },
-        skip: (page - 1) * pageSize,
-        take: pageSize,
-      });
-    } catch (includeErr) {
-      console.warn(
-        'Journal line include failed, falling back to entries-only fetch:',
-        includeErr
-      );
-      const base = await prisma.journalEntry.findMany({
-        where,
-        orderBy: { date: 'desc' },
-        skip: (page - 1) * pageSize,
-        take: pageSize,
-      });
-      // Attach empty lines so the table renders without crashing.
-      entries = base.map((e) => ({ ...e, lines: [] } as JournalEntryWithLines));
-    }
+    // Fetch entries + lines first, WITHOUT a nested `account` include. JournalLine.account
+    // is a required relation, so a single line pointing at a deleted account makes Prisma
+    // throw "Inconsistent query result" and (previously) blanked every line on the page.
+    // Attach accounts/subsidiaries in bulk so one orphan renders as a null account
+    // ("Unknown Account") without hiding the other lines. See AGENTS.md orphaned-lines note.
+    const rawEntries = await prisma.journalEntry.findMany({
+      where,
+      include: { lines: true },
+      orderBy: { date: 'desc' },
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+    });
+
+    const accountIds = [...new Set(rawEntries.flatMap((e) => e.lines.map((l) => l.accountId)))];
+    const subsidiaryIds = [
+      ...new Set(
+        rawEntries
+          .flatMap((e) => e.lines.map((l) => l.subsidiaryLedgerId))
+          .filter((id): id is string => !!id),
+      ),
+    ];
+    const [accounts, subsidiaries] = await Promise.all([
+      accountIds.length ? prisma.account.findMany({ where: { id: { in: accountIds } } }) : [],
+      subsidiaryIds.length
+        ? prisma.subsidiaryLedger.findMany({ where: { id: { in: subsidiaryIds } } })
+        : [],
+    ]);
+    const accountMap = new Map(accounts.map((a) => [a.id, a]));
+    const subsidiaryMap = new Map(subsidiaries.map((s) => [s.id, s]));
+
+    const entries = rawEntries.map((e) => ({
+      ...e,
+      lines: e.lines.map((l) => ({
+        ...l,
+        account: accountMap.get(l.accountId) ?? null,
+        subsidiaryLedger: l.subsidiaryLedgerId
+          ? subsidiaryMap.get(l.subsidiaryLedgerId) ?? null
+          : null,
+      })),
+    }));
 
     const total = await prisma.journalEntry.count({ where });
 
