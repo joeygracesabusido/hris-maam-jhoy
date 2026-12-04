@@ -4,10 +4,17 @@ import { getRequestSession } from '@/lib/auth-helpers';
 
 export const dynamic = 'force-dynamic';
 
+interface ThirteenthMonthMonth {
+  month: number;
+  basicSalary: number;
+}
+
 interface ThirteenthMonthRow {
   employeeId: string;
   employeeNumber: number | null;
   fullName: string;
+  monthly: ThirteenthMonthMonth[];
+  monthsEarned: number;
   basicSalaryEarned: number;
   thirteenthMonthPay: number;
 }
@@ -26,13 +33,16 @@ export async function GET(request: Request) {
       : Number.NaN;
     const year = Number.isInteger(parsedYear) ? parsedYear : new Date().getFullYear();
 
-    const grouped = await prisma.payroll.groupBy({
-      by: ['employeeId'],
+    const payrolls = await prisma.payroll.findMany({
       where: { year },
-      _sum: { basicSalary: true },
+      select: {
+        employeeId: true,
+        month: true,
+        basicSalary: true,
+      },
     });
 
-    const employeeIds = grouped.map((row) => row.employeeId);
+    const employeeIds = [...new Set(payrolls.map((payroll) => payroll.employeeId))];
     const employees = await prisma.employee.findMany({
       where: { id: { in: employeeIds } },
       select: {
@@ -43,14 +53,30 @@ export async function GET(request: Request) {
     });
     const employeeMap = new Map(employees.map((employee) => [employee.id, employee]));
 
-    const rows: ThirteenthMonthRow[] = grouped
-      .map((row) => {
-        const employee = employeeMap.get(row.employeeId);
-        const basicSalaryEarned = row._sum.basicSalary ?? 0;
+    const monthlyByEmployee = new Map<string, Map<number, number>>();
+    for (const payroll of payrolls) {
+      if (!monthlyByEmployee.has(payroll.employeeId)) {
+        monthlyByEmployee.set(payroll.employeeId, new Map());
+      }
+      const months = monthlyByEmployee.get(payroll.employeeId)!;
+      months.set(payroll.month, (months.get(payroll.month) ?? 0) + (payroll.basicSalary ?? 0));
+    }
+
+    const rows: ThirteenthMonthRow[] = [...monthlyByEmployee.entries()]
+      .map(([employeeId, months]) => {
+        const employee = employeeMap.get(employeeId);
+        const monthly: ThirteenthMonthMonth[] = Array.from({ length: 12 }, (_, index) => ({
+          month: index + 1,
+          basicSalary: months.get(index + 1) ?? 0,
+        }));
+        const basicSalaryEarned = monthly.reduce((sum, entry) => sum + entry.basicSalary, 0);
+
         return {
-          employeeId: row.employeeId,
+          employeeId,
           employeeNumber: employee?.employeeNumber ?? null,
           fullName: employee?.fullName ?? 'Unknown',
+          monthly,
+          monthsEarned: monthly.filter((entry) => entry.basicSalary > 0).length,
           basicSalaryEarned,
           thirteenthMonthPay: Math.round((basicSalaryEarned / 12) * 100) / 100,
         };
