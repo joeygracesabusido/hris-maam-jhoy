@@ -102,6 +102,34 @@ export async function GET(request: NextRequest) {
   }
 }
 
+export async function DELETE(request: NextRequest) {
+  try {
+    const { searchParams } = request.nextUrl;
+    const employeeId = searchParams.get('employeeId');
+    const date = searchParams.get('date');
+    const startDate = searchParams.get('startDate');
+    const endDate = searchParams.get('endDate');
+
+    if (!employeeId || (!date && !(startDate && endDate))) {
+      return NextResponse.json({ error: 'employeeId and date (or startDate + endDate) are required' }, { status: 400 });
+    }
+
+    // Match by day range so it works regardless of the timezone the row was written in
+    const from = startOfDay(parseISO(date || startDate!));
+    const to = endOfDay(parseISO(date || endDate!));
+
+    const result = await prisma.shiftSchedule.deleteMany({
+      where: { employeeId, date: { gte: from, lte: to } },
+    });
+
+    return NextResponse.json({ deleted: result.count });
+  } catch (error: unknown) {
+    console.error('[Schedules API] Critical DELETE Error:', error);
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    return NextResponse.json({ error: 'Failed to clear schedule', details: errorMessage }, { status: 500 });
+  }
+}
+
 export async function POST(request: Request) {
   try {
     const body = await request.json();

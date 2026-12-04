@@ -212,6 +212,30 @@ export default function ShiftSchedulePage() {
     }
   };
 
+  const handleClearShift = async (employeeId: string, date: Date) => {
+    try {
+      await api.delete('/api/schedules', { params: { employeeId, date: format(date, 'yyyy-MM-dd') } });
+      setSchedules(prev => prev.filter(s => !(s.employeeId === employeeId && isSameDay(parseISO(s.date), date))));
+      toast({ title: "Cleared", description: "Schedule removed for this day." });
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : "Failed to clear schedule";
+      toast({ variant: "destructive", title: "Error", description: msg });
+    }
+  };
+
+  const handleClearWeek = async (employeeId: string) => {
+    try {
+      await api.delete('/api/schedules', {
+        params: { employeeId, startDate: format(weekDays[0], 'yyyy-MM-dd'), endDate: format(weekDays[6], 'yyyy-MM-dd') },
+      });
+      setSchedules(prev => prev.filter(s => !(s.employeeId === employeeId && weekDays.some(d => isSameDay(parseISO(s.date), d)))));
+      toast({ title: "Cleared", description: "All schedules removed for this week." });
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : "Failed to clear week";
+      toast({ variant: "destructive", title: "Error", description: msg });
+    }
+  };
+
   const handleFillWeek = async (employeeId: string, shiftId: string) => {
     try {
       setLoading(true);
@@ -447,7 +471,7 @@ export default function ShiftSchedulePage() {
                         </div>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"><MoreVertical className="w-4 h-4" /></Button></DropdownMenuTrigger>
-                          <DropdownMenuContent align="start" className="w-56"><DropdownMenuSub><DropdownMenuSubTrigger className="text-xs font-medium">Fill Week with...</DropdownMenuSubTrigger><DropdownMenuPortal><DropdownMenuSubContent className="w-56">{shifts.map(shift => (<DropdownMenuItem key={shift.id} onClick={() => handleFillWeek(employee.id, shift.id)} className="flex flex-col items-start gap-0.5 py-1.5 cursor-pointer"><span className="font-bold text-[11px] uppercase">{shift.name}</span><span className="text-[10px] text-gray-500">{shift.startTime} - {shift.endTime}</span></DropdownMenuItem>))}</DropdownMenuSubContent></DropdownMenuPortal></DropdownMenuSub></DropdownMenuContent>
+                          <DropdownMenuContent align="start" className="w-56"><DropdownMenuSub><DropdownMenuSubTrigger className="text-xs font-medium">Fill Week with...</DropdownMenuSubTrigger><DropdownMenuPortal><DropdownMenuSubContent className="w-56">{shifts.map(shift => (<DropdownMenuItem key={shift.id} onClick={() => handleFillWeek(employee.id, shift.id)} className="flex flex-col items-start gap-0.5 py-1.5 cursor-pointer"><span className="font-bold text-[11px] uppercase">{shift.name}</span><span className="text-[10px] text-gray-500">{shift.startTime} - {shift.endTime}</span></DropdownMenuItem>))}</DropdownMenuSubContent></DropdownMenuPortal></DropdownMenuSub><DropdownMenuItem onClick={() => handleClearWeek(employee.id)} className="text-xs font-bold text-red-600 cursor-pointer">Clear Week (No Schedule)</DropdownMenuItem></DropdownMenuContent>
                         </DropdownMenu>
                       </div>
                     </td>
@@ -461,7 +485,7 @@ export default function ShiftSchedulePage() {
                                 <div className="flex items-center justify-between"><div className="flex flex-col"><span className="text-[11px] font-bold uppercase tracking-tight">{sch?.shift?.name || 'No Shift'}</span><span className="text-[10px] opacity-80 font-medium">{sch?.shift?.startTime && sch?.shift?.endTime ? `${sch.shift.startTime} - ${sch.shift.endTime}` : '-'}</span></div><ChevronDown className="w-3 h-3 opacity-40" /></div>
                               </button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="start" className="w-56">{shifts.map(shift => (<DropdownMenuItem key={shift.id} onClick={() => handleUpdateShift(employee.id, shift.id, day)} className="flex flex-col items-start gap-0.5 py-2 cursor-pointer"><span className="font-bold text-xs uppercase">{shift.name}</span><span className="text-[10px] text-gray-500">{shift.startTime} - {shift.endTime}</span></DropdownMenuItem>))}</DropdownMenuContent>
+                            <DropdownMenuContent align="start" className="w-56">{shifts.map(shift => (<DropdownMenuItem key={shift.id} onClick={() => handleUpdateShift(employee.id, shift.id, day)} className="flex flex-col items-start gap-0.5 py-2 cursor-pointer"><span className="font-bold text-xs uppercase">{shift.name}</span><span className="text-[10px] text-gray-500">{shift.startTime} - {shift.endTime}</span></DropdownMenuItem>))}{sch && <DropdownMenuItem onClick={() => handleClearShift(employee.id, day)} className="text-xs font-bold text-red-600 cursor-pointer">No Schedule (Clear)</DropdownMenuItem>}</DropdownMenuContent>
                           </DropdownMenu>
                         </td>
                       );
