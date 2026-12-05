@@ -39,6 +39,7 @@ export async function GET(request: Request) {
         employeeId: true,
         month: true,
         basicSalary: true,
+        lateDeduction: true,
       },
     });
 
@@ -59,7 +60,10 @@ export async function GET(request: Request) {
         monthlyByEmployee.set(payroll.employeeId, new Map());
       }
       const months = monthlyByEmployee.get(payroll.employeeId)!;
-      months.set(payroll.month, (months.get(payroll.month) ?? 0) + (payroll.basicSalary ?? 0));
+      // Late = unpaid time (no work, no pay), so the 13th-month base is the basic
+      // salary ACTUALLY EARNED: basicSalary minus the late deduction (PD 851 / DOLE).
+      const earned = (payroll.basicSalary ?? 0) - (payroll.lateDeduction ?? 0);
+      months.set(payroll.month, (months.get(payroll.month) ?? 0) + earned);
     }
 
     const rows: ThirteenthMonthRow[] = [...monthlyByEmployee.entries()]
