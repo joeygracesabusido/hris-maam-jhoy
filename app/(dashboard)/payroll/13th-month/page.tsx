@@ -42,6 +42,84 @@ const MONTH_NAMES = [
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
 ];
 
+const fileSlug = (name: string) =>
+  name.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'Employee';
+
+// Unique per employee: number when present, else the id (names can collide).
+const employeeFileTag = (row: ThirteenthMonthRow) =>
+  `${fileSlug(row.fullName)}_${row.employeeNumber ?? row.employeeId}`;
+
+/** Shared jsPDF table renderer: header row, auto page breaks, right-aligned numeric columns. */
+const createPdfTable = (
+  doc: jsPDF,
+  headers: string[],
+  colWidths: number[],
+  numericCols: number[] = []
+) => {
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  let yPos = 0;
+
+  const fitText = (text: string, maxWidth: number): string => {
+    const available = maxWidth - 2;
+    if (doc.getTextWidth(text) <= available) return text;
+    let truncated = text;
+    while (truncated.length > 0 && doc.getTextWidth(truncated + '...') > available) {
+      truncated = truncated.slice(0, -1);
+    }
+    return truncated ? `${truncated}...` : '';
+  };
+
+  const drawHeader = () => {
+    doc.setFillColor(240, 240, 240);
+    doc.rect(10, yPos, pageWidth - 20, 7, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    let xPos = 10;
+    headers.forEach((header, colIndex) => {
+      if (numericCols.includes(colIndex)) {
+        doc.text(header, xPos + colWidths[colIndex] - 1.5, yPos + 5, { align: 'right' });
+      } else {
+        doc.text(header, xPos + 1, yPos + 5);
+      }
+      xPos += colWidths[colIndex];
+    });
+    doc.setFont('helvetica', 'normal');
+    yPos += 7;
+  };
+
+  const ensureSpace = () => {
+    if (yPos > pageHeight - 20) {
+      doc.addPage();
+      yPos = 12;
+      drawHeader();
+    }
+  };
+
+  return {
+    start(y: number) {
+      yPos = y;
+      drawHeader();
+    },
+    row(cells: string[], bold = false) {
+      ensureSpace();
+      if (bold) doc.setFont('helvetica', 'bold');
+      let xPos = 10;
+      cells.forEach((cell, colIndex) => {
+        if (numericCols.includes(colIndex)) {
+          doc.text(cell, xPos + colWidths[colIndex] - 1.5, yPos + 5, { align: 'right' });
+        } else {
+          doc.text(fitText(cell, colWidths[colIndex]), xPos + 1, yPos + 5);
+        }
+        xPos += colWidths[colIndex];
+      });
+      if (bold) doc.setFont('helvetica', 'normal');
+      yPos += 6;
+    },
+    getEndY: () => yPos,
+  };
+};
+
 export default function ThirteenthMonthPayPage() {
   const currentYear = new Date().getFullYear();
   const years = Array.from({ length: 5 }, (_, index) => currentYear - index);
@@ -145,8 +223,6 @@ export default function ThirteenthMonthPayPage() {
 
     try {
       const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'legal' });
-      const pageWidth = doc.internal.pageSize.getWidth();
-      const pageHeight = doc.internal.pageSize.getHeight();
       const fmt = (amount: number) =>
         amount.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -169,60 +245,12 @@ export default function ThirteenthMonthPayPage() {
 
       const headers = ['No.', 'Employee No.', 'Employee Name', 'Basic Salary Earned', '13th Month Pay'];
       const colWidths = [12, 26, 82, 42, 42];
-      const numericCols = [3, 4];
 
-      const fitText = (text: string, maxWidth: number): string => {
-        const available = maxWidth - 2;
-        if (doc.getTextWidth(text) <= available) return text;
-        let truncated = text;
-        while (truncated.length > 0 && doc.getTextWidth(truncated + '...') > available) {
-          truncated = truncated.slice(0, -1);
-        }
-        return truncated ? `${truncated}...` : '';
-      };
-
-      let yPos = 26;
-
-      const drawTableHeader = () => {
-        doc.setFillColor(240, 240, 240);
-        doc.rect(10, yPos, pageWidth - 20, 7, 'F');
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(9);
-        let xPos = 10;
-        headers.forEach((header, colIndex) => {
-          if (numericCols.includes(colIndex)) {
-            doc.text(header, xPos + colWidths[colIndex] - 1.5, yPos + 5, { align: 'right' });
-          } else {
-            doc.text(header, xPos + 1, yPos + 5);
-          }
-          xPos += colWidths[colIndex];
-        });
-        doc.setFont('helvetica', 'normal');
-        yPos += 7;
-      };
-
-      const drawRow = (cells: string[]) => {
-        let xPos = 10;
-        cells.forEach((cell, colIndex) => {
-          if (numericCols.includes(colIndex)) {
-            doc.text(cell, xPos + colWidths[colIndex] - 1.5, yPos + 5, { align: 'right' });
-          } else {
-            doc.text(fitText(cell, colWidths[colIndex]), xPos + 1, yPos + 5);
-          }
-          xPos += colWidths[colIndex];
-        });
-        yPos += 6;
-      };
-
-      drawTableHeader();
+      const table = createPdfTable(doc, headers, colWidths, [3, 4]);
+      table.start(26);
 
       rows.forEach((row, index) => {
-        if (yPos > pageHeight - 20) {
-          doc.addPage('legal', 'portrait');
-          yPos = 12;
-          drawTableHeader();
-        }
-        drawRow([
+        table.row([
           String(index + 1),
           row.employeeNumber === null ? '—' : String(row.employeeNumber),
           row.fullName,
@@ -231,17 +259,104 @@ export default function ThirteenthMonthPayPage() {
         ]);
       });
 
-      if (yPos > pageHeight - 20) {
-        doc.addPage('legal', 'portrait');
-        yPos = 12;
-        drawTableHeader();
-      }
-      doc.setFont('helvetica', 'bold');
-      drawRow(['', '', 'TOTAL', fmt(totalBasicSalary), fmt(totalThirteenthMonthPay)]);
+      table.row(['', '', 'TOTAL', fmt(totalBasicSalary), fmt(totalThirteenthMonthPay)], true);
 
       doc.save(`13th_Month_Pay_${year}.pdf`);
     } catch (err) {
       console.error('Error exporting pdf:', err);
+    }
+  };
+
+  const exportEmployeeExcel = (row: ThirteenthMonthRow) => {
+    try {
+      const detailRows = row.monthly.map((entry) => ({
+        'Employee No.': row.employeeNumber ?? '',
+        'Employee Name': row.fullName,
+        Month: MONTH_NAMES[entry.month - 1],
+        'Basic Salary Earned': entry.basicSalary,
+        '13th Month Share': entry.basicSalary / 12,
+      }));
+      detailRows.push({
+        'Employee No.': '',
+        'Employee Name': 'TOTAL',
+        Month: '',
+        'Basic Salary Earned': row.basicSalaryEarned,
+        '13th Month Share': row.thirteenthMonthPay,
+      });
+      const sheet = XLSX.utils.json_to_sheet(detailRows);
+      sheet['!cols'] = [{ wch: 12 }, { wch: 35 }, { wch: 10 }, { wch: 20 }, { wch: 18 }];
+
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, sheet, '13th Month Detail');
+      XLSX.writeFile(
+        workbook,
+        `13th_Month_Pay_Detail_${employeeFileTag(row)}_${year}.xlsx`
+      );
+    } catch (err) {
+      console.error('Error exporting employee detail:', err);
+    }
+  };
+
+  const exportEmployeePdf = (row: ThirteenthMonthRow) => {
+    try {
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'legal' });
+      const fmt = (amount: number) =>
+        amount.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(14);
+      doc.text('13th Month Pay Detail', 10, 14);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      doc.text(
+        `Employee: ${row.fullName}${row.employeeNumber === null ? '' : ` (No. ${row.employeeNumber})`}`,
+        10,
+        21
+      );
+      doc.setFontSize(9);
+      doc.setTextColor(120, 120, 120);
+      doc.text(
+        `Year: ${year}    Generated: ${new Date().toLocaleDateString('en-PH', {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+        })}`,
+        10,
+        27
+      );
+      doc.setTextColor(0, 0, 0);
+      doc.setFontSize(10);
+
+      doc.text(`Total Basic Salary Earned: ${fmt(row.basicSalaryEarned)}`, 10, 35);
+      doc.text(
+        `13th Month Pay: ${fmt(row.basicSalaryEarned)} / 12 = ${fmt(row.thirteenthMonthPay)}`,
+        10,
+        41
+      );
+
+      const headers = ['Month', 'Basic Salary Earned', '13th Month Share'];
+      const colWidths = [50, 73, 72.9];
+
+      const table = createPdfTable(doc, headers, colWidths, [1, 2]);
+      table.start(47);
+
+      row.monthly.forEach((entry) => {
+        table.row([
+          MONTH_NAMES[entry.month - 1],
+          fmt(entry.basicSalary),
+          fmt(entry.basicSalary / 12),
+        ]);
+      });
+
+      table.row(['TOTAL', fmt(row.basicSalaryEarned), fmt(row.thirteenthMonthPay)], true);
+
+      doc.setFontSize(9);
+      doc.setTextColor(120, 120, 120);
+      doc.text(`Months earned: ${row.monthsEarned}`, 10, table.getEndY() + 6);
+
+      doc.save(`13th_Month_Pay_Detail_${employeeFileTag(row)}_${year}.pdf`);
+    } catch (err) {
+      console.error('Error exporting employee detail pdf:', err);
     }
   };
 
@@ -350,6 +465,22 @@ export default function ThirteenthMonthPayPage() {
                       <div className="rounded-md border bg-background p-4">
                         <div className="mb-3 text-sm text-muted-foreground">
                           13th month pay = total basic salary earned ÷ 12
+                        </div>
+                        <div className="mb-3 flex items-center gap-2">
+                          <button
+                            onClick={() => exportEmployeeExcel(selectedRow)}
+                            className="flex items-center gap-2 rounded-md border border-input bg-background px-3 py-2 text-sm hover:bg-accent"
+                          >
+                            <FileSpreadsheet className="h-4 w-4" />
+                            Export Detail
+                          </button>
+                          <button
+                            onClick={() => exportEmployeePdf(selectedRow)}
+                            className="flex items-center gap-2 rounded-md border border-input bg-background px-3 py-2 text-sm hover:bg-accent"
+                          >
+                            <FileDown className="h-4 w-4" />
+                            PDF Detail
+                          </button>
                         </div>
                         <div className="mb-2 text-sm">
                           <span className="font-medium">Total basic salary earned:</span>{' '}
