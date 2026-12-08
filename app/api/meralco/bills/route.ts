@@ -9,6 +9,7 @@ import {
   generateMeralcoBillNo,
   getAccountsPayableAccount,
   getMeralcoExpenseAccount,
+  getManilaMonthRange,
   getNextMeralcoBillSequence,
   roundMoney,
 } from '@/lib/meralco-billing'
@@ -138,7 +139,7 @@ export async function POST(request: Request) {
 
       const entry = await tx.journalEntry.create({
         data: {
-          date: statement ?? new Date(),
+          date: statement ?? getManilaMonthRange(Number(billingYear), Number(billingMonth)).start,
           description: `Meralco bill ${billNo} - ${accountNo}`,
           reference: `MER-BILL-${billNo}`,
           status: 'POSTED',

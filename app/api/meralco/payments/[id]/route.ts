@@ -61,7 +61,14 @@ export async function DELETE(_request: Request, { params }: RouteContext) {
           data: {
             amountPaid,
             balance,
-            status: bill.status === 'VOID' ? 'VOID' : balance <= 0 ? 'UNPAID' : 'PARTIAL',
+            status:
+              bill.status === 'VOID'
+                ? 'VOID'
+                : amountPaid <= 0
+                  ? 'UNPAID'
+                  : balance <= 0
+                    ? 'PAID'
+                    : 'PARTIAL',
           },
         })
       }

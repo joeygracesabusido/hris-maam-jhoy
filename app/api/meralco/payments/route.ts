@@ -102,9 +102,10 @@ export async function POST(request: Request) {
         },
       })
 
+      // Settling a liability: debit AP, credit cash (see app/api/accounting/payments).
       const lines = [
-        { accountId: cashId, debit: paymentAmount, credit: 0, memo: `Meralco payment ${bill.billNo}` },
-        { accountId: apId, debit: 0, credit: paymentAmount, memo: `Meralco payment ${bill.billNo}` },
+        { accountId: apId, debit: paymentAmount, credit: 0, memo: `Meralco payment ${bill.billNo}` },
+        { accountId: cashId, debit: 0, credit: paymentAmount, memo: `Meralco payment ${bill.billNo}` },
       ]
       assertBalanced(lines)
 

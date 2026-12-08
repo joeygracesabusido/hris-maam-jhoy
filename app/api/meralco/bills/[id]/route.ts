@@ -44,7 +44,7 @@ export async function PATCH(request: Request, { params }: RouteContext) {
     const { status, notes } = await request.json()
     const bill = await prisma.meralcoBill.findUnique({
       where: { id: params.id },
-      include: { journalEntry: { include: { lines: true } } },
+      include: { journalEntry: { include: { lines: true } }, payments: true },
     })
 
     if (!bill) {
@@ -55,6 +55,12 @@ export async function PATCH(request: Request, { params }: RouteContext) {
     }
 
     if (status === 'VOID') {
+      if (bill.payments.length > 0) {
+        return NextResponse.json(
+          { error: 'Delete or void the payments before voiding this bill' },
+          { status: 400 }
+        )
+      }
       if (!bill.journalEntry) {
         return NextResponse.json({ error: 'Bill has no journal entry to reverse' }, { status: 400 })
       }
@@ -84,16 +90,13 @@ export async function PATCH(request: Request, { params }: RouteContext) {
       return NextResponse.json(updated)
     }
 
-    if (status && !['UNPAID', 'PARTIAL', 'PAID'].includes(status)) {
-      return NextResponse.json({ error: 'Invalid status' }, { status: 400 })
+    if (status) {
+      return NextResponse.json({ error: 'Only the VOID status can be set' }, { status: 400 })
     }
 
     const updated = await prisma.meralcoBill.update({
       where: { id: params.id },
-      data: {
-        ...(status ? { status } : {}),
-        ...(notes !== undefined ? { notes } : {}),
-      },
+      data: { ...(notes !== undefined ? { notes } : {}) },
     })
     return NextResponse.json(updated)
   } catch (error) {
@@ -119,6 +122,12 @@ export async function DELETE(_request: Request, { params }: RouteContext) {
     }
     if (bill.status === 'PAID') {
       return NextResponse.json({ error: 'Fully paid bills cannot be deleted' }, { status: 400 })
+    }
+    if (bill.status === 'VOID') {
+      return NextResponse.json(
+        { error: 'Void bills cannot be deleted because their reversal must stay in the ledger' },
+        { status: 400 }
+      )
     }
 
     await retryableTransaction(async (tx) => {

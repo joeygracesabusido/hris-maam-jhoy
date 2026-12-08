@@ -33,6 +33,26 @@ async function main(): Promise<void> {
   const orphans = lines.filter((line) => !entryIds.has(line.entryId))
   check(orphans.length === 0, `${orphans.length} orphaned journal lines`)
 
+  const [payments, postedMeralcoEntries] = await Promise.all([
+    prisma.meralcoPayment.findMany({ select: { journalEntryId: true } }),
+    prisma.journalEntry.findMany({
+      where: {
+        status: 'POSTED',
+        OR: [
+          { reference: { startsWith: 'MER-BILL-' } },
+          { reference: { startsWith: 'MERPAY-' } },
+        ],
+      },
+      select: { id: true, reference: true },
+    }),
+  ])
+  const referenced = new Set<string>([
+    ...bills.map((bill) => bill.journalEntryId).filter((id): id is string => !!id),
+    ...payments.map((payment) => payment.journalEntryId).filter((id): id is string => !!id),
+  ])
+  const stranded = postedMeralcoEntries.filter((entry) => !referenced.has(entry.id))
+  check(stranded.length === 0, `${stranded.length} POSTED Meralco entries without a bill/payment`)
+
   console.log(`OK: ${bills.length} Meralco bills balanced, no duplicates/orphans/branch leaks`)
 }
 
