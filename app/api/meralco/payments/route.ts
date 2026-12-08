@@ -4,6 +4,7 @@ import { Prisma } from '@prisma/client'
 import prisma from '@/lib/prisma'
 import { hasAdminAccess } from '@/lib/auth-helpers'
 import { retryableTransaction } from '@/lib/prisma-transaction'
+import { createMeralcoPaymentSchema } from '@/lib/meralco-validation'
 import {
   assertBalanced,
   generateMeralcoPaymentNo,
@@ -55,19 +56,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
 
-    const body = await request.json()
-    const { billId, amount, paymentDate, paymentMethod, referenceNo, notes } = body
+    const parsed = createMeralcoPaymentSchema.safeParse(await request.json())
+    if (!parsed.success) {
+      return NextResponse.json({ error: 'Validation failed', fields: parsed.error.flatten() }, { status: 400 })
+    }
+    const { billId, amount, paymentDate, paymentMethod, referenceNo, notes } = parsed.data
 
-    if (!billId || !amount || !paymentDate || Number(amount) <= 0) {
-      return NextResponse.json(
-        { error: 'Bill ID, amount greater than 0, and payment date are required' },
-        { status: 400 }
-      )
-    }
     const paidAt = new Date(paymentDate)
-    if (Number.isNaN(paidAt.getTime())) {
-      return NextResponse.json({ error: 'Invalid payment date' }, { status: 400 })
-    }
 
     const bill = await prisma.meralcoBill.findUnique({ where: { id: billId } })
     if (!bill) {
@@ -113,7 +108,7 @@ export async function POST(request: Request) {
         data: {
           date: paidAt,
           description: `Meralco payment - ${bill.billNo}`,
-          reference: `MERPAY-${paymentNo}`,
+          reference: `MERPAY-${paymentNo}-${newPayment.id.slice(-6)}`,
           status: 'POSTED',
           branchId: bill.branchId,
           lines: { create: lines },
@@ -141,7 +136,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error('Error recording Meralco payment:', error)
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-      return NextResponse.json({ error: 'Duplicate payment number' }, { status: 409 })
+      return NextResponse.json({ error: 'Duplicate payment or journal reference' }, { status: 409 })
     }
     return NextResponse.json({ error: 'Failed to record Meralco payment' }, { status: 500 })
   }

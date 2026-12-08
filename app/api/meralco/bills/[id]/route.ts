@@ -4,6 +4,7 @@ import prisma from '@/lib/prisma'
 import { hasAdminAccess } from '@/lib/auth-helpers'
 import { retryableTransaction } from '@/lib/prisma-transaction'
 import { assertBalanced } from '@/lib/meralco-billing'
+import { updateMeralcoBillSchema } from '@/lib/meralco-validation'
 
 interface RouteContext {
   params: { id: string }
@@ -41,7 +42,11 @@ export async function PATCH(request: Request, { params }: RouteContext) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
 
-    const { status, notes } = await request.json()
+    const parsed = updateMeralcoBillSchema.safeParse(await request.json())
+    if (!parsed.success) {
+      return NextResponse.json({ error: 'Validation failed', fields: parsed.error.flatten() }, { status: 400 })
+    }
+    const { status, notes } = parsed.data
     const bill = await prisma.meralcoBill.findUnique({
       where: { id: params.id },
       include: { journalEntry: { include: { lines: true } }, payments: true },
@@ -88,10 +93,6 @@ export async function PATCH(request: Request, { params }: RouteContext) {
       })
 
       return NextResponse.json(updated)
-    }
-
-    if (status) {
-      return NextResponse.json({ error: 'Only the VOID status can be set' }, { status: 400 })
     }
 
     const updated = await prisma.meralcoBill.update({

@@ -42,11 +42,17 @@ async function cleanupBill(id: string): Promise<void> {
   const entryIds = new Set<string>()
   if (bill.journalEntryId) entryIds.add(bill.journalEntryId)
   for (const payment of bill.payments) if (payment.journalEntryId) entryIds.add(payment.journalEntryId)
-  const reversals = await prisma.journalEntry.findMany({
-    where: { reference: `MER-VOID-${bill.billNo}` },
+  const relatedEntries = await prisma.journalEntry.findMany({
+    where: {
+      OR: [
+        { reference: `MER-VOID-${bill.billNo}` },
+        { reference: { startsWith: `MER-BILL-${bill.billNo}` } },
+        { description: { contains: bill.billNo } },
+      ],
+    },
     select: { id: true },
   })
-  for (const reversal of reversals) entryIds.add(reversal.id)
+  for (const related of relatedEntries) entryIds.add(related.id)
   for (const entryId of entryIds) {
     await prisma.journalLine.deleteMany({ where: { entryId } })
     await prisma.journalEntry.delete({ where: { id: entryId } })
@@ -77,6 +83,14 @@ async function main(): Promise<void> {
     paymentDate: '2026-12-08',
   })
   check(employeePayment.status === 403, `EMPLOYEE POST payment should be 403, got ${employeePayment.status}`)
+
+  const invalidMethod = await call<ErrorResponse>('/api/meralco/payments', 'POST', 'ADMIN', {
+    billId: '000000000000000000000000',
+    amount: 1,
+    paymentDate: '2026-12-08',
+    paymentMethod: 'WIRE',
+  })
+  check(invalidMethod.status === 400, `invalid paymentMethod should be 400, got ${invalidMethod.status}`)
 
   const stamp = Date.now().toString().slice(-8)
   const accountA = `TEST-MER-A-${stamp}`
@@ -126,10 +140,13 @@ async function main(): Promise<void> {
       paymentDate: '2026-11-15',
       paymentMethod: 'CASH',
     })
-    check(payment.status === 201, `payment should be 201, got ${payment.status}`)
+    check(
+      payment.status === 201,
+      `payment should be 201, got ${payment.status}: ${JSON.stringify(payment.data)}`
+    )
 
     const paymentEntry = await prisma.journalEntry.findFirst({
-      where: { reference: `MERPAY-${payment.data.paymentNo}` },
+      where: { reference: { startsWith: `MERPAY-${payment.data.paymentNo}` } },
       include: { lines: { include: { account: true } } },
     })
     check(!!paymentEntry, 'payment journal entry missing')

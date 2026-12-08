@@ -4,6 +4,7 @@ import { Prisma } from '@prisma/client'
 import prisma from '@/lib/prisma'
 import { hasAdminAccess } from '@/lib/auth-helpers'
 import { retryableTransaction } from '@/lib/prisma-transaction'
+import { createMeralcoBillSchema } from '@/lib/meralco-validation'
 import {
   assertBalanced,
   generateMeralcoBillNo,
@@ -60,35 +61,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
 
-    const body = await request.json()
-    const { accountNo, billingMonth, billingYear, kwh, totalAmount, dueDate, statementDate, branchId, notes } = body
-
-    if (
-      !accountNo ||
-      !billingMonth ||
-      !billingYear ||
-      !totalAmount ||
-      !dueDate ||
-      billingMonth < 1 ||
-      billingMonth > 12 ||
-      billingYear < 2000 ||
-      billingYear > 2100 ||
-      Number(totalAmount) <= 0
-    ) {
-      return NextResponse.json(
-        { error: 'Account number, billing month/year, amount greater than 0, and due date are required' },
-        { status: 400 }
-      )
+    const parsed = createMeralcoBillSchema.safeParse(await request.json())
+    if (!parsed.success) {
+      return NextResponse.json({ error: 'Validation failed', fields: parsed.error.flatten() }, { status: 400 })
     }
+    const { accountNo, billingMonth, billingYear, kwh, totalAmount, dueDate, statementDate, branchId, notes } =
+      parsed.data
 
     const due = new Date(dueDate)
-    if (Number.isNaN(due.getTime())) {
-      return NextResponse.json({ error: 'Invalid due date' }, { status: 400 })
-    }
     const statement = statementDate ? new Date(statementDate) : null
-    if (statementDate && Number.isNaN(statement!.getTime())) {
-      return NextResponse.json({ error: 'Invalid statement date' }, { status: 400 })
-    }
 
     const existing = await prisma.meralcoBill.findFirst({
       where: { accountNo, billingMonth: Number(billingMonth), billingYear: Number(billingYear) },
