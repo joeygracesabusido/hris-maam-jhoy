@@ -400,6 +400,7 @@ tenants                  Tenant[]
   waterMeters              WaterMeter[]
   waterRates               WaterRate[]
   waterBills               WaterBill[]
+  meralcoBills             MeralcoBill[]
   cusaUnits                CusaUnit[]
   cusaRates                CusaRate[]
   cusaBills                CusaBill[]
@@ -636,6 +637,8 @@ model JournalEntry {
   expenses      Expense[]
   waterBills    WaterBill[]
   waterPayments WaterPayment[]
+  meralcoBills    MeralcoBill[]
+  meralcoPayments MeralcoPayment[]
 
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -1331,4 +1334,61 @@ model CusaPayment {
   updatedAt     DateTime @updatedAt
   @@index([billId])
   @@map("cusa_payments")
+}
+
+// ============================================================================
+// MERALCO BILLING MODELS
+// ============================================================================
+
+/// Meralco electricity bill recorded from the utility statement
+model MeralcoBill {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  billNo         String   @unique
+  accountNo      String
+  billingMonth   Int      // 1-12
+  billingYear    Int
+  kwh            Float    @default(0)
+  totalAmount    Float
+  amountPaid     Float    @default(0)
+  balance        Float
+  dueDate        DateTime @db.Date
+  statementDate  DateTime? @db.Date
+  status         String   @default("UNPAID") // UNPAID, PARTIAL, PAID, VOID
+  notes          String?
+  journalEntryId String?  @db.ObjectId
+  journalEntry   JournalEntry? @relation(fields: [journalEntryId], references: [id])
+  branchId       String?  @db.ObjectId
+  branch         Branch?  @relation(fields: [branchId], references: [id])
+
+  payments MeralcoPayment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([accountNo, billingMonth, billingYear])
+  @@index([branchId, billingYear, billingMonth])
+  @@index([status, dueDate])
+  @@index([billingYear, billingMonth])
+  @@map("meralco_bills")
+}
+
+/// Payment recorded against a Meralco bill
+model MeralcoPayment {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  billId         String   @db.ObjectId
+  bill           MeralcoBill @relation(fields: [billId], references: [id])
+  paymentNo      String   @unique
+  amount         Float
+  paymentDate    DateTime @db.Date
+  paymentMethod  String   // CASH, CHECK, BANK_TRANSFER, ONLINE
+  referenceNo    String?
+  notes          String?
+  journalEntryId String?  @db.ObjectId
+  journalEntry   JournalEntry? @relation(fields: [journalEntryId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([billId, paymentDate])
+  @@map("meralco_payments")
 }
