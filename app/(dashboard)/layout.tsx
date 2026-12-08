@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Users, DollarSign, Clock, FileText, LogOut, Menu, UserCheck, CalendarDays, Timer, Wallet, Settings, Calendar, Award, ChevronDown, Printer, Package, Database, CheckCircle2, Building, Gauge, Droplets, CreditCard, Building2, Home, AlertTriangle, ClipboardCheck, Key, Gift } from 'lucide-react';
+import { LayoutDashboard, Users, DollarSign, Clock, FileText, LogOut, Menu, UserCheck, CalendarDays, Timer, Wallet, Settings, Calendar, Award, ChevronDown, Printer, Package, Database, CheckCircle2, Building, Gauge, Droplets, CreditCard, Building2, Home, AlertTriangle, ClipboardCheck, Key, Gift, Zap } from 'lucide-react';
 import { LucideIcon } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { ThemeToggle } from '@/components/theme-toggle';
@@ -83,6 +83,7 @@ const navItems = [
       { href: '/cusa/overdue', label: 'Overdue Report', icon: AlertTriangle },
     ],
   },
+  { href: '/meralco', label: 'Meralco Bill', icon: Zap, adminOnly: true },
   {
     href: '/asset-inventory',
     label: 'Asset Inventory',

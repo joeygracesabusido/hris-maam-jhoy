@@ -51,6 +51,7 @@ export function middleware(request: NextRequest) {
       '/settings',
       '/water',
       '/cusa',
+      '/meralco',
     ];
 
     if (restrictedPaths.some(path => pathname === path || pathname.startsWith(path + '/'))) {
