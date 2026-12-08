@@ -9,6 +9,7 @@
     "postbuild": "echo 'Use build:cloudflare for Cloudflare deployment'",
     "start": "next start",
     "lint": "next lint",
+    "check": "npm run lint && tsc --noEmit",
     "postinstall": "prisma generate",
     "db:seed": "tsx prisma/seed.ts",
     "db:push": "prisma db push",
