@@ -2,9 +2,12 @@
 
 import { useState, useMemo } from 'react'
 import Link from 'next/link'
-import { FileText, CreditCard, Printer, Pencil, Trash2, XCircle, Building } from 'lucide-react'
+import { FileText, CreditCard, Printer, Pencil, Trash2, XCircle, Building, FileSpreadsheet, FileDown } from 'lucide-react'
+import * as XLSX from 'xlsx'
+import { jsPDF } from 'jspdf'
 import { useCusaBills, useGenerateCusaBills, useUpdateCusaBill, useDeleteCusaBill, useRecordCusaPayment, useCusaUnits, useCusaRates } from '@/hooks/use-cusa'
 import type { CusaBill, CusaUnit } from '@/hooks/use-cusa'
+import { useTenants } from '@/hooks/use-water'
 
 const STATUS_BADGE: Record<string, string> = {
   PAID: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
@@ -21,6 +24,7 @@ export default function CusaBillsPage() {
   const [statusFilter, setStatusFilter] = useState('')
   const [quarterFilter, setQuarterFilter] = useState('')
   const [yearFilter, setYearFilter] = useState('')
+  const [tenantFilter, setTenantFilter] = useState('')
   const [showEditModal, setShowEditModal] = useState(false)
   const [editStatus, setEditStatus] = useState('')
   const [error, setError] = useState('')
@@ -33,8 +37,9 @@ export default function CusaBillsPage() {
     if (statusFilter) f.status = statusFilter
     if (quarterFilter) f.quarter = quarterFilter
     if (yearFilter) f.year = yearFilter
+    if (tenantFilter) f.tenantId = tenantFilter
     return f
-  }, [statusFilter, quarterFilter, yearFilter])
+  }, [statusFilter, quarterFilter, yearFilter, tenantFilter])
 
   const { data: bills, isLoading } = useCusaBills(Object.keys(filters).length > 0 ? filters : undefined)
   const generateBills = useGenerateCusaBills()
@@ -65,6 +70,7 @@ export default function CusaBillsPage() {
   const [selectAll, setSelectAll] = useState(true)
   const { data: availableUnits, isLoading: unitsLoading } = useCusaUnits({ status: 'OCCUPIED' })
   const { data: cusaRates } = useCusaRates({ activeOnly: 'true' })
+  const { data: tenants } = useTenants()
 
   const toggleUnit = (id: string) => {
     setSelectedUnitIds((prev) =>
@@ -205,6 +211,163 @@ export default function CusaBillsPage() {
     return `Q${quarter}`
   }
 
+  const getMonthName = (month?: number | null) =>
+    month ? new Date(2000, month - 1, 1).toLocaleDateString('en-US', { month: 'short' }) : '—'
+
+  const getFilterLabel = () => {
+    const parts: string[] = []
+    const tenantName = tenants?.find((t) => t.id === tenantFilter)?.fullName
+    if (tenantName) parts.push(tenantName)
+    if (statusFilter) parts.push(statusFilter)
+    if (quarterFilter) parts.push(`Q${quarterFilter}`)
+    if (yearFilter) parts.push(yearFilter)
+    return parts.length > 0 ? parts.join(' | ') : 'All Bills'
+  }
+
+  const handleExportExcel = () => {
+    const rows = bills || []
+    if (rows.length === 0) return alert('No bills to export')
+    try {
+      const data: Record<string, string | number>[] = rows.map((b) => ({
+        'Bill No.': b.billNo,
+        Unit: b.unit?.unitNo || '',
+        Tenant: b.tenant?.fullName || '',
+        Quarter: getQuarterName(b.billingQuarter),
+        Month: getMonthName(b.billingMonth),
+        Year: b.billingYear,
+        Amount: b.totalAmount,
+        Paid: b.amountPaid,
+        Balance: b.balance,
+        Status: b.status,
+        'Due Date': b.dueDate ? formatDate(b.dueDate) : '',
+      }))
+      data.push({
+        'Bill No.': 'TOTAL',
+        Unit: `${rows.length} bill(s)`,
+        Tenant: '',
+        Quarter: '',
+        Month: '',
+        Year: '',
+        Amount: rows.reduce((sum, b) => sum + b.totalAmount, 0),
+        Paid: rows.reduce((sum, b) => sum + b.amountPaid, 0),
+        Balance: rows.reduce((sum, b) => sum + b.balance, 0),
+        Status: '',
+        'Due Date': '',
+      })
+      const ws = XLSX.utils.json_to_sheet(data)
+      const wb = XLSX.utils.book_new()
+      XLSX.utils.book_append_sheet(wb, ws, 'CUSA Bills')
+      XLSX.writeFile(wb, `CUSA_Bills_${new Date().toISOString().split('T')[0]}.xlsx`)
+    } catch (err) {
+      console.error('Error exporting excel:', err)
+      alert('Failed to export Excel file')
+    }
+  }
+
+  const handleExportPDF = () => {
+    const rows = bills || []
+    if (rows.length === 0) return alert('No bills to print')
+    const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'legal' })
+    const pageWidth = doc.internal.pageSize.getWidth()
+    const pageHeight = doc.internal.pageSize.getHeight()
+    const headers = ['No.', 'Bill No.', 'Unit', 'Tenant', 'Month', 'Quarter', 'Amount', 'Paid', 'Balance', 'Status']
+    const colWidths = [10, 30, 18, 80, 18, 24, 34, 34, 34, 24]
+    const marginX = 10
+    const rowHeight = 6
+    let y = 12
+
+    const money = (n: number) => n.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+    const fitText = (text: string, maxWidth: number): string => {
+      const avail = maxWidth - 2
+      if (doc.getTextWidth(text) <= avail) return text
+      let t = text
+      while (t.length > 0 && doc.getTextWidth(t + '...') > avail) t = t.slice(0, -1)
+      return t ? t + '...' : ''
+    }
+
+    const drawHeader = () => {
+      doc.setFillColor(30, 64, 175)
+      doc.rect(marginX - 2, y, pageWidth - 2 * (marginX - 2), 8, 'F')
+      doc.setTextColor(255, 255, 255)
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(7)
+      let x = marginX
+      headers.forEach((h, i) => {
+        if (i === 0) doc.text(h, x + colWidths[i] / 2, y + 5.5, { align: 'center' })
+        else if ([6, 7, 8].includes(i)) doc.text(h, x + colWidths[i] - 1.5, y + 5.5, { align: 'right' })
+        else doc.text(h, x + 1, y + 5.5)
+        x += colWidths[i]
+      })
+      doc.setTextColor(0, 0, 0)
+      y += 8
+      doc.setFont('helvetica', 'normal')
+      doc.setFontSize(7)
+    }
+
+    doc.setFontSize(16)
+    doc.setFont('helvetica', 'bold')
+    doc.text('CUSA Bills', pageWidth / 2, y, { align: 'center' })
+    doc.setFontSize(9)
+    doc.setFont('helvetica', 'normal')
+    doc.text(getFilterLabel(), pageWidth / 2, y + 6, { align: 'center' })
+    doc.setFontSize(8)
+    doc.text(`Generated: ${formatDate(new Date().toISOString())}`, pageWidth / 2, y + 11, { align: 'center' })
+    y = 26
+
+    drawHeader()
+
+    rows.forEach((b, index) => {
+      if (y > pageHeight - 20) {
+        doc.addPage('legal', 'landscape')
+        y = 12
+        drawHeader()
+      }
+      if (index % 2 === 0) {
+        doc.setFillColor(240, 245, 250)
+        doc.rect(marginX - 2, y, pageWidth - 2 * (marginX - 2), rowHeight, 'F')
+      }
+      let x = marginX
+      doc.text(String(index + 1), x + colWidths[0] / 2, y + 4.2, { align: 'center' })
+      x += colWidths[0]
+      doc.text(fitText(b.billNo, colWidths[1]), x + 1, y + 4.2)
+      x += colWidths[1]
+      doc.text(fitText(b.unit?.unitNo || '-', colWidths[2]), x + 1, y + 4.2)
+      x += colWidths[2]
+      doc.text(fitText(b.tenant?.fullName || '-', colWidths[3]), x + 1, y + 4.2)
+      x += colWidths[3]
+      doc.text(getMonthName(b.billingMonth), x + 1, y + 4.2)
+      x += colWidths[4]
+      doc.text(`${getQuarterName(b.billingQuarter)} ${b.billingYear}`, x + 1, y + 4.2)
+      x += colWidths[5]
+      doc.text(money(b.totalAmount), x + colWidths[6] - 1.5, y + 4.2, { align: 'right' })
+      x += colWidths[6]
+      doc.text(money(b.amountPaid), x + colWidths[7] - 1.5, y + 4.2, { align: 'right' })
+      x += colWidths[7]
+      doc.text(money(b.balance), x + colWidths[8] - 1.5, y + 4.2, { align: 'right' })
+      x += colWidths[8]
+      doc.text(fitText(b.status, colWidths[9]), x + 1, y + 4.2)
+      y += rowHeight
+    })
+
+    if (y > pageHeight - 20) {
+      doc.addPage('legal', 'landscape')
+      y = 12
+    }
+    doc.setFont('helvetica', 'bold')
+    let x = marginX
+    doc.text(`TOTAL (${rows.length})`, x + 1, y + 4.2)
+    x += colWidths[0] + colWidths[1] + colWidths[2] + colWidths[3] + colWidths[4] + colWidths[5]
+    doc.text(money(rows.reduce((sum, b) => sum + b.totalAmount, 0)), x + colWidths[6] - 1.5, y + 4.2, { align: 'right' })
+    x += colWidths[6]
+    doc.text(money(rows.reduce((sum, b) => sum + b.amountPaid, 0)), x + colWidths[7] - 1.5, y + 4.2, { align: 'right' })
+    x += colWidths[7]
+    doc.text(money(rows.reduce((sum, b) => sum + b.balance, 0)), x + colWidths[8] - 1.5, y + 4.2, { align: 'right' })
+
+    doc.autoPrint()
+    window.open(String(doc.output('bloburl')), '_blank')
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -212,15 +375,33 @@ export default function CusaBillsPage() {
           <FileText className="w-8 h-8 text-blue-600" />
           <h1 className="text-2xl font-bold">CUSA Bills</h1>
         </div>
-        <button
-          onClick={() => {
-            resetGenerateForm()
-            setShowGenerateModal(true)
-          }}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-        >
-          <FileText className="w-4 h-4" /> Generate Bills
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={handleExportExcel}
+            disabled={isLoading || !bills || bills.length === 0}
+            className="flex items-center gap-2 px-4 py-2 border rounded-lg hover:bg-gray-50 disabled:opacity-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800"
+            title="Export displayed bills to Excel"
+          >
+            <FileSpreadsheet className="w-4 h-4" /> Excel
+          </button>
+          <button
+            onClick={handleExportPDF}
+            disabled={isLoading || !bills || bills.length === 0}
+            className="flex items-center gap-2 px-4 py-2 border rounded-lg hover:bg-gray-50 disabled:opacity-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800"
+            title="Print the displayed bills as PDF"
+          >
+            <FileDown className="w-4 h-4" /> PDF Print
+          </button>
+          <button
+            onClick={() => {
+              resetGenerateForm()
+              setShowGenerateModal(true)
+            }}
+            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+          >
+            <FileText className="w-4 h-4" /> Generate Bills
+          </button>
+        </div>
       </div>
 
       <div className="flex gap-4">
@@ -254,6 +435,16 @@ export default function CusaBillsPage() {
           min="2000"
           max="2100"
         />
+        <select
+          value={tenantFilter}
+          onChange={(e) => setTenantFilter(e.target.value)}
+          className="px-4 py-2 border rounded-lg bg-white dark:bg-gray-800 dark:border-gray-700 dark:text-white"
+        >
+          <option value="">All Tenants</option>
+          {(tenants || []).map((t) => (
+            <option key={t.id} value={t.id}>{t.fullName}</option>
+          ))}
+        </select>
       </div>
 
       {isLoading ? (
@@ -269,6 +460,7 @@ export default function CusaBillsPage() {
                 <th className="text-left px-4 py-3 font-medium text-sm text-gray-700 dark:text-gray-300">Unit</th>
                 <th className="text-left px-4 py-3 font-medium text-sm text-gray-700 dark:text-gray-300">Tenant</th>
                 <th className="text-center px-4 py-3 font-medium text-sm text-gray-700 dark:text-gray-300">Quarter</th>
+                <th className="text-center px-4 py-3 font-medium text-sm text-gray-700 dark:text-gray-300">Month</th>
                 <th className="text-right px-4 py-3 font-medium text-sm text-gray-700 dark:text-gray-300">Amount</th>
                 <th className="text-center px-4 py-3 font-medium text-sm text-gray-700 dark:text-gray-300">Status</th>
                 <th className="text-left px-4 py-3 font-medium text-sm text-gray-700 dark:text-gray-300">Due Date</th>
@@ -284,6 +476,7 @@ export default function CusaBillsPage() {
                   <td className="px-4 py-3 text-center dark:text-white">
                     {getQuarterName(bill.billingQuarter)} {bill.billingYear}
                   </td>
+                  <td className="px-4 py-3 text-center dark:text-white">{getMonthName(bill.billingMonth)}</td>
                   <td className="px-4 py-3 text-right font-mono dark:text-white">{formatCurrency(bill.totalAmount)}</td>
                   <td className="px-4 py-3 text-center">
                     <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
@@ -332,7 +525,7 @@ export default function CusaBillsPage() {
               ))}
               {(!bills || bills.length === 0) && (
                 <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-gray-500 dark:text-gray-400">No bills found</td>
+                  <td colSpan={9} className="px-4 py-8 text-center text-gray-500 dark:text-gray-400">No bills found</td>
                 </tr>
               )}
             </tbody>

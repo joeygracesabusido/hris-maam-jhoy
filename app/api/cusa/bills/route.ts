@@ -17,6 +17,7 @@ export async function GET(request: Request) {
     const quarter = searchParams.get('quarter')
     const year = searchParams.get('year')
     const unitId = searchParams.get('unitId')
+    const tenantId = searchParams.get('tenantId')
     const branchId = searchParams.get('branchId')
     const limit = searchParams.get('limit')
 
@@ -25,6 +26,7 @@ export async function GET(request: Request) {
     if (quarter) where.billingQuarter = parseInt(quarter)
     if (year) where.billingYear = parseInt(year)
     if (unitId) where.unitId = unitId
+    if (tenantId) where.tenantId = tenantId
     if (branchId && branchId !== 'all') where.branchId = branchId
 
     // Validate and cap limit
