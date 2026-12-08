@@ -209,4 +209,21 @@ cusa: {
       list: (filters?: Record<string, string>) => [...queryKeys.water.payments.lists(), filters] as const,
     },
   },
+  meralco: {
+    all: ['meralco'] as const,
+    bills: {
+      all: ['meralco', 'bills'] as const,
+      lists: () => [...queryKeys.meralco.bills.all, 'list'] as const,
+      list: (filters?: Record<string, string>) => [...queryKeys.meralco.bills.lists(), filters] as const,
+      details: () => [...queryKeys.meralco.bills.all, 'detail'] as const,
+      detail: (id: string) => [...queryKeys.meralco.bills.details(), id] as const,
+    },
+    payments: {
+      all: ['meralco', 'payments'] as const,
+      lists: () => [...queryKeys.meralco.payments.all, 'list'] as const,
+      list: (filters?: Record<string, string>) => [...queryKeys.meralco.payments.lists(), filters] as const,
+      details: () => [...queryKeys.meralco.payments.all, 'detail'] as const,
+      detail: (id: string) => [...queryKeys.meralco.payments.details(), id] as const,
+    },
+  },
 }
