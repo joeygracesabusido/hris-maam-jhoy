@@ -11,7 +11,7 @@ export async function GET(request: Request) {
     const now = new Date()
 
     const where: Record<string, unknown> = {
-      status: 'UNPAID',
+      status: { in: ['UNPAID', 'PARTIAL', 'OVERDUE'] },
       dueDate: { lt: now },
     }
     if (branchId && branchId !== 'all') {

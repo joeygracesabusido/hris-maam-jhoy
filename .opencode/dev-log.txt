@@ -1,0 +1,591 @@
+npm notice run hris-philippines@1.0.0 dev
+npm notice run next dev
+  ▲ Next.js 14.2.35
+  - Local:        http://localhost:3000
+  - Environments: .env
+  - Experiments (use with caution):
+    · cpus
+
+ ✓ Starting...
+ ✓ Ready in 11.4s
+ ✓ Compiled /middleware in 247ms (72 modules)
+ ○ Compiling /users ...
+ ✓ Compiled /water/bills in 23.1s (1468 modules)
+ GET /water/bills 200 in 16769ms
+ GET /users 200 in 23593ms
+ ✓ Compiled /water/tenants in 447ms (1464 modules)
+ GET /water/tenants 200 in 621ms
+ ○ Compiling /api/users ...
+ ✓ Compiled /api/users in 1329ms (1547 modules)
+ GET /accounting/coa 200 in 1782ms
+ ○ Compiling /accounting/journal ...
+ ✓ Compiled /accounting/journal in 709ms (1565 modules)
+ GET /api/branches 200 in 2386ms
+ GET /api/users 200 in 2333ms
+ GET /accounting/journal 200 in 904ms
+ GET /api/branches 200 in 125ms
+ ○ Compiling /cusa/units ...
+ ✓ Compiled /cusa/units in 704ms (1575 modules)
+ GET /cusa/units 200 in 892ms
+ ✓ Compiled /_not-found in 459ms (1578 modules)
+ GET /administration 404 in 599ms
+ GET /users 200 in 45ms
+ ✓ Compiled /cusa/bills in 419ms (1586 modules)
+ ✓ Compiled /api/cusa/bills in 204ms (850 modules)
+ ✓ Compiled (856 modules)
+ GET /api/cusa/units?status=OCCUPIED 200 in 806ms
+ GET /api/cusa/rates?activeOnly=true 200 in 814ms
+ GET /api/cusa/bills 200 in 936ms
+ ✓ Compiled /api/water/tenants in 472ms (859 modules)
+ ✓ Compiled (863 modules)
+ GET /api/water/tenants 200 in 848ms
+ GET /api/water/rates?isActive=true 200 in 936ms
+ GET /api/water/bills 200 in 1163ms
+ ✓ Compiled in 5.1s (1514 modules)
+ ✓ Compiled in 513ms (750 modules)
+ ✓ Compiled in 381ms (750 modules)
+ ✓ Compiled in 1803ms (1500 modules)
+ ✓ Compiled /api/water/tenants in 286ms (798 modules)
+ ✓ Compiled in 1ms (802 modules)
+ ✓ Compiled in 1ms (802 modules)
+ ✓ Compiled in 0ms (802 modules)
+ GET /api/water/tenants 200 in 1214ms
+ GET /api/water/rates?isActive=true 200 in 1261ms
+ GET /api/water/bills 200 in 1306ms
+ ✓ Compiled in 774ms (1552 modules)
+Error generating bills: SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+    at JSON.parse (<anonymous>)
+    at parseJSONFromBytes (node:internal/deps/undici/undici:4394:19)
+    at successSteps (node:internal/deps/undici/undici:7048:27)
+    at readAllBytes (node:internal/deps/undici/undici:5965:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+ POST /api/water/bills 500 in 46ms
+ POST /api/water/bills 200 in 1116ms
+ GET /water/bills 200 in 27432ms
+ ○ Compiling /api/branches ...
+ ✓ Compiled /api/branches in 5.3s (804 modules)
+ GET /api/water/tenants 200 in 6346ms
+ GET /api/water/rates?isActive=true 200 in 6362ms
+ GET /api/branches 200 in 7018ms
+ GET /api/branches 200 in 144ms
+ GET /api/water/bills 200 in 8020ms
+prisma:error 
+Invalid `prisma.journalEntry.create()` invocation:
+
+
+Raw query failed. Code: `121`. Message: `Document failed validation`
+Error generating bills: PrismaClientKnownRequestError: 
+Invalid `prisma.journalEntry.create()` invocation:
+
+
+Raw query failed. Code: `121`. Message: `Document failed validation`
+    at $n.handleRequestError (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:121:7315)
+    at $n.handleAndLogRequestError (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:121:6623)
+    at $n.request (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:121:6307)
+    at async l (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:130:9633)
+    at async eval (webpack-internal:///(rsc)/./app/api/water/bills/route.ts:232:28)
+    at async Proxy._transactionWithCallback (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:130:8000)
+    at async retryableTransaction (webpack-internal:///(rsc)/./lib/prisma-transaction.ts:23:20)
+    at async POST (webpack-internal:///(rsc)/./app/api/water/bills/route.ts:212:26)
+    at async C:\Project\hris-maam-jhoy\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:57228
+    at async eT.execute (C:\Project\hris-maam-jhoy\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:46851)
+    at async eT.handle (C:\Project\hris-maam-jhoy\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:58760)
+    at async doRender (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1366:42)
+    at async cacheEntry.responseCache.get.routeKind (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1588:28)
+    at async DevServer.renderToResponseWithComponentsImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1496:28)
+    at async DevServer.renderPageComponent (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1924:24)
+    at async DevServer.renderToResponseImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1962:32)
+    at async DevServer.pipeImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:922:25)
+    at async NextNodeServer.handleCatchallRenderRequest (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\next-server.js:272:17)
+    at async DevServer.handleRequestImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:818:17)
+    at async C:\Project\hris-maam-jhoy\node_modules\next\dist\server\dev\next-dev-server.js:339:20
+    at async Span.traceAsyncFn (C:\Project\hris-maam-jhoy\node_modules\next\dist\trace\trace.js:154:20)
+    at async DevServer.handleRequest (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\dev\next-dev-server.js:336:24)
+    at async invokeRender (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\router-server.js:179:21)
+    at async handleRequest (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\router-server.js:359:24)
+    at async requestHandlerImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\router-server.js:383:13)
+    at async Server.requestListener (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\start-server.js:141:13) {
+  code: 'P2010',
+  clientVersion: '5.22.0',
+  meta: {
+    modelName: 'JournalEntry',
+    code: '121',
+    message: 'Document failed validation'
+  }
+}
+ POST /api/water/bills 500 in 1725ms
+ GET /api/water/bills?tenantId=6a4dff328cbe91acec315d65 200 in 452ms
+prisma:error 
+Invalid `prisma.journalEntry.create()` invocation:
+
+
+Raw query failed. Code: `121`. Message: `Document failed validation`
+Error generating bills: PrismaClientKnownRequestError: 
+Invalid `prisma.journalEntry.create()` invocation:
+
+
+Raw query failed. Code: `121`. Message: `Document failed validation`
+    at $n.handleRequestError (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:121:7315)
+    at $n.handleAndLogRequestError (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:121:6623)
+    at $n.request (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:121:6307)
+    at async l (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:130:9633)
+    at async eval (webpack-internal:///(rsc)/./app/api/water/bills/route.ts:232:28)
+    at async Proxy._transactionWithCallback (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:130:8000)
+    at async retryableTransaction (webpack-internal:///(rsc)/./lib/prisma-transaction.ts:23:20)
+    at async POST (webpack-internal:///(rsc)/./app/api/water/bills/route.ts:212:26)
+    at async C:\Project\hris-maam-jhoy\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:57228
+    at async eT.execute (C:\Project\hris-maam-jhoy\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:46851)
+    at async eT.handle (C:\Project\hris-maam-jhoy\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:58760)
+    at async doRender (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1366:42)
+    at async cacheEntry.responseCache.get.routeKind (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1588:28)
+    at async DevServer.renderToResponseWithComponentsImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1496:28)
+    at async DevServer.renderPageComponent (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1924:24)
+    at async DevServer.renderToResponseImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1962:32)
+    at async DevServer.pipeImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:922:25)
+    at async NextNodeServer.handleCatchallRenderRequest (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\next-server.js:272:17)
+    at async DevServer.handleRequestImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:818:17)
+    at async C:\Project\hris-maam-jhoy\node_modules\next\dist\server\dev\next-dev-server.js:339:20
+    at async Span.traceAsyncFn (C:\Project\hris-maam-jhoy\node_modules\next\dist\trace\trace.js:154:20)
+    at async DevServer.handleRequest (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\dev\next-dev-server.js:336:24)
+    at async invokeRender (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\router-server.js:179:21)
+    at async handleRequest (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\router-server.js:359:24)
+    at async requestHandlerImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\router-server.js:383:13)
+    at async Server.requestListener (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\start-server.js:141:13) {
+  code: 'P2010',
+  clientVersion: '5.22.0',
+  meta: {
+    modelName: 'JournalEntry',
+    code: '121',
+    message: 'Document failed validation'
+  }
+}
+ POST /api/water/bills 500 in 1439ms
+ GET /api/water/bills 200 in 531ms
+ ○ Compiling /api/water/bills/[id] ...
+ ✓ Compiled /api/water/bills/[id] in 2.7s (800 modules)
+ GET /water/bills 200 in 585ms
+ DELETE /api/water/bills/6af2ba9e17add6844eeb7600 200 in 9148ms
+ ✓ Compiled /api/water/rates in 170ms (802 modules)
+ ✓ Compiled (806 modules)
+ GET /api/branches 200 in 741ms
+ GET /api/water/tenants 200 in 790ms
+ GET /api/water/rates?isActive=true 200 in 859ms
+ GET /api/branches 200 in 285ms
+ GET /api/water/bills 200 in 1274ms
+prisma:error 
+Invalid `prisma.journalEntry.delete()` invocation:
+
+
+An operation failed because it depends on one or more records that were required but not found. Record to delete does not exist.
+Error deleting bill: PrismaClientKnownRequestError: 
+Invalid `prisma.journalEntry.delete()` invocation:
+
+
+An operation failed because it depends on one or more records that were required but not found. Record to delete does not exist.
+    at $n.handleRequestError (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:121:7315)
+    at $n.handleAndLogRequestError (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:121:6623)
+    at $n.request (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:121:6307)
+    at async l (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:130:9633)
+    at async DELETE (webpack-internal:///(rsc)/./app/api/water/bills/[id]/route.ts:244:13)
+    at async C:\Project\hris-maam-jhoy\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:57228
+    at async eT.execute (C:\Project\hris-maam-jhoy\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:46851)
+    at async eT.handle (C:\Project\hris-maam-jhoy\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:58760)
+    at async doRender (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1366:42)
+    at async cacheEntry.responseCache.get.routeKind (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1576:40)
+    at async DevServer.renderToResponseWithComponentsImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1496:28)
+    at async DevServer.renderPageComponent (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1924:24)
+    at async DevServer.renderToResponseImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1962:32)
+    at async DevServer.pipeImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:922:25)
+    at async NextNodeServer.handleCatchallRenderRequest (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\next-server.js:272:17)
+    at async DevServer.handleRequestImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:818:17)
+    at async C:\Project\hris-maam-jhoy\node_modules\next\dist\server\dev\next-dev-server.js:339:20
+    at async Span.traceAsyncFn (C:\Project\hris-maam-jhoy\node_modules\next\dist\trace\trace.js:154:20)
+    at async DevServer.handleRequest (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\dev\next-dev-server.js:336:24)
+    at async invokeRender (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\router-server.js:179:21)
+    at async handleRequest (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\router-server.js:359:24)
+    at async requestHandlerImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\router-server.js:383:13)
+    at async Server.requestListener (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\start-server.js:141:13) {
+  code: 'P2025',
+  clientVersion: '5.22.0',
+  meta: {
+    modelName: 'JournalEntry',
+    cause: 'Record to delete does not exist.'
+  }
+}
+ DELETE /api/water/bills/6af2ba9e17add6844eeb7600 404 in 106ms
+ GET /water/bills 200 in 110ms
+ GET /api/branches 200 in 125ms
+ GET /api/water/tenants 200 in 121ms
+ GET /api/branches 200 in 91ms
+ GET /api/water/rates?isActive=true 200 in 181ms
+ GET /api/water/bills 200 in 524ms
+prisma:error 
+Invalid `prisma.journalEntry.create()` invocation:
+
+
+Raw query failed. Code: `121`. Message: `Document failed validation`
+Error generating bills: PrismaClientKnownRequestError: 
+Invalid `prisma.journalEntry.create()` invocation:
+
+
+Raw query failed. Code: `121`. Message: `Document failed validation`
+    at $n.handleRequestError (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:121:7315)
+    at $n.handleAndLogRequestError (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:121:6623)
+    at $n.request (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:121:6307)
+    at async l (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:130:9633)
+    at async eval (webpack-internal:///(rsc)/./app/api/water/bills/route.ts:232:28)
+    at async Proxy._transactionWithCallback (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:130:8000)
+    at async retryableTransaction (webpack-internal:///(rsc)/./lib/prisma-transaction.ts:23:20)
+    at async POST (webpack-internal:///(rsc)/./app/api/water/bills/route.ts:212:26)
+    at async C:\Project\hris-maam-jhoy\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:57228
+    at async eT.execute (C:\Project\hris-maam-jhoy\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:46851)
+    at async eT.handle (C:\Project\hris-maam-jhoy\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:58760)
+    at async doRender (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1366:42)
+    at async cacheEntry.responseCache.get.routeKind (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1588:28)
+    at async DevServer.renderToResponseWithComponentsImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1496:28)
+    at async DevServer.renderPageComponent (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1924:24)
+    at async DevServer.renderToResponseImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1962:32)
+    at async DevServer.pipeImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:922:25)
+    at async NextNodeServer.handleCatchallRenderRequest (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\next-server.js:272:17)
+    at async DevServer.handleRequestImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:818:17)
+    at async C:\Project\hris-maam-jhoy\node_modules\next\dist\server\dev\next-dev-server.js:339:20
+    at async Span.traceAsyncFn (C:\Project\hris-maam-jhoy\node_modules\next\dist\trace\trace.js:154:20)
+    at async DevServer.handleRequest (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\dev\next-dev-server.js:336:24)
+    at async invokeRender (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\router-server.js:179:21)
+    at async handleRequest (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\router-server.js:359:24)
+    at async requestHandlerImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\router-server.js:383:13)
+    at async Server.requestListener (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\start-server.js:141:13) {
+  code: 'P2010',
+  clientVersion: '5.22.0',
+  meta: {
+    modelName: 'JournalEntry',
+    code: '121',
+    message: 'Document failed validation'
+  }
+}
+ POST /api/water/bills 500 in 1366ms
+prisma:error 
+Invalid `prisma.journalEntry.create()` invocation:
+
+
+Raw query failed. Code: `121`. Message: `Document failed validation`
+Error generating bills: PrismaClientKnownRequestError: 
+Invalid `prisma.journalEntry.create()` invocation:
+
+
+Raw query failed. Code: `121`. Message: `Document failed validation`
+    at $n.handleRequestError (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:121:7315)
+    at $n.handleAndLogRequestError (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:121:6623)
+    at $n.request (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:121:6307)
+    at async l (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:130:9633)
+    at async eval (webpack-internal:///(rsc)/./app/api/water/bills/route.ts:232:28)
+    at async Proxy._transactionWithCallback (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:130:8000)
+    at async retryableTransaction (webpack-internal:///(rsc)/./lib/prisma-transaction.ts:23:20)
+    at async POST (webpack-internal:///(rsc)/./app/api/water/bills/route.ts:212:26)
+    at async C:\Project\hris-maam-jhoy\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:57228
+    at async eT.execute (C:\Project\hris-maam-jhoy\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:46851)
+    at async eT.handle (C:\Project\hris-maam-jhoy\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:58760)
+    at async doRender (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1366:42)
+    at async cacheEntry.responseCache.get.routeKind (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1588:28)
+    at async DevServer.renderToResponseWithComponentsImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1496:28)
+    at async DevServer.renderPageComponent (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1924:24)
+    at async DevServer.renderToResponseImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1962:32)
+    at async DevServer.pipeImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:922:25)
+    at async NextNodeServer.handleCatchallRenderRequest (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\next-server.js:272:17)
+    at async DevServer.handleRequestImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:818:17)
+    at async C:\Project\hris-maam-jhoy\node_modules\next\dist\server\dev\next-dev-server.js:339:20
+    at async Span.traceAsyncFn (C:\Project\hris-maam-jhoy\node_modules\next\dist\trace\trace.js:154:20)
+    at async DevServer.handleRequest (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\dev\next-dev-server.js:336:24)
+    at async invokeRender (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\router-server.js:179:21)
+    at async handleRequest (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\router-server.js:359:24)
+    at async requestHandlerImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\router-server.js:383:13)
+    at async Server.requestListener (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\start-server.js:141:13) {
+  code: 'P2010',
+  clientVersion: '5.22.0',
+  meta: {
+    modelName: 'JournalEntry',
+    code: '121',
+    message: 'Document failed validation'
+  }
+}
+ POST /api/water/bills 500 in 1543ms
+ ✓ Compiled in 10.5s (1514 modules)
+ ○ Compiling /accounting/coa ...
+ ✓ Compiled /accounting/coa in 4.5s (788 modules)
+ ○ Compiling /api/accounting/accounts ...
+ ✓ Compiled /api/accounting/accounts in 1270ms (821 modules)
+ GET /api/accounting/accounts 200 in 7440ms
+ ✓ Compiled /api/water/tenants in 422ms (824 modules)
+ ✓ Compiled in 1ms (828 modules)
+ ✓ Compiled in 1ms (828 modules)
+ ✓ Compiled in 0ms (828 modules)
+ GET /api/water/tenants 200 in 1786ms
+ GET /api/water/rates?isActive=true 200 in 1893ms
+ GET /api/water/bills 200 in 2065ms
+prisma:error 
+Invalid `prisma.journalEntry.create()` invocation:
+
+
+Raw query failed. Code: `121`. Message: `Document failed validation`
+Error generating bills: PrismaClientKnownRequestError: 
+Invalid `prisma.journalEntry.create()` invocation:
+
+
+Raw query failed. Code: `121`. Message: `Document failed validation`
+    at $n.handleRequestError (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:121:7315)
+    at $n.handleAndLogRequestError (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:121:6623)
+    at $n.request (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:121:6307)
+    at async l (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:130:9633)
+    at async eval (webpack-internal:///(rsc)/./app/api/water/bills/route.ts:232:28)
+    at async Proxy._transactionWithCallback (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:130:8000)
+    at async retryableTransaction (webpack-internal:///(rsc)/./lib/prisma-transaction.ts:23:20)
+    at async POST (webpack-internal:///(rsc)/./app/api/water/bills/route.ts:212:26)
+    at async C:\Project\hris-maam-jhoy\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:57228
+    at async eT.execute (C:\Project\hris-maam-jhoy\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:46851)
+    at async eT.handle (C:\Project\hris-maam-jhoy\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:58760)
+    at async doRender (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1366:42)
+    at async cacheEntry.responseCache.get.routeKind (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1588:28)
+    at async DevServer.renderToResponseWithComponentsImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1496:28)
+    at async DevServer.renderPageComponent (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1924:24)
+    at async DevServer.renderToResponseImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1962:32)
+    at async DevServer.pipeImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:922:25)
+    at async NextNodeServer.handleCatchallRenderRequest (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\next-server.js:272:17)
+    at async DevServer.handleRequestImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:818:17)
+    at async C:\Project\hris-maam-jhoy\node_modules\next\dist\server\dev\next-dev-server.js:339:20
+    at async Span.traceAsyncFn (C:\Project\hris-maam-jhoy\node_modules\next\dist\trace\trace.js:154:20)
+    at async DevServer.handleRequest (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\dev\next-dev-server.js:336:24)
+    at async invokeRender (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\router-server.js:179:21)
+    at async handleRequest (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\router-server.js:359:24)
+    at async requestHandlerImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\router-server.js:383:13)
+    at async Server.requestListener (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\start-server.js:141:13) {
+  code: 'P2010',
+  clientVersion: '5.22.0',
+  meta: {
+    modelName: 'JournalEntry',
+    code: '121',
+    message: 'Document failed validation'
+  }
+}
+ POST /api/water/bills 500 in 1302ms
+ ○ Compiling /accounting/journal ...
+ ✓ Compiled /accounting/journal in 977ms (798 modules)
+ ○ Compiling /api/accounting/subsidiary-ledgers ...
+ ✓ Compiled /api/accounting/subsidiary-ledgers in 897ms (831 modules)
+ ✓ Compiled (835 modules)
+prisma:error 
+Invalid `prisma.journalEntry.findMany()` invocation:
+
+
+Inconsistent column data: Failed to convert '100.00' to 'Float' for the field 'debit'.
+Error fetching journal entries: PrismaClientKnownRequestError: 
+Invalid `prisma.journalEntry.findMany()` invocation:
+
+
+Inconsistent column data: Failed to convert '100.00' to 'Float' for the field 'debit'.
+    at $n.handleRequestError (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:121:7315)
+    at $n.handleAndLogRequestError (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:121:6623)
+    at $n.request (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:121:6307)
+    at async l (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:130:9633)
+    at async Promise.all (index 0)
+    at async GET (webpack-internal:///(rsc)/./app/api/accounting/journal/route.ts:166:34)
+    at async C:\Project\hris-maam-jhoy\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:57228
+    at async eT.execute (C:\Project\hris-maam-jhoy\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:46851)
+    at async eT.handle (C:\Project\hris-maam-jhoy\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:58760)
+    at async doRender (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1366:42)
+    at async cacheEntry.responseCache.get.routeKind (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1588:28)
+    at async DevServer.renderToResponseWithComponentsImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1496:28)
+    at async DevServer.renderPageComponent (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1924:24)
+    at async DevServer.renderToResponseImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1962:32)
+    at async DevServer.pipeImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:922:25)
+    at async NextNodeServer.handleCatchallRenderRequest (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\next-server.js:272:17)
+    at async DevServer.handleRequestImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:818:17)
+    at async C:\Project\hris-maam-jhoy\node_modules\next\dist\server\dev\next-dev-server.js:339:20
+    at async Span.traceAsyncFn (C:\Project\hris-maam-jhoy\node_modules\next\dist\trace\trace.js:154:20)
+    at async DevServer.handleRequest (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\dev\next-dev-server.js:336:24)
+    at async invokeRender (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\router-server.js:179:21)
+    at async handleRequest (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\router-server.js:359:24)
+    at async requestHandlerImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\router-server.js:383:13)
+    at async Server.requestListener (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\start-server.js:141:13) {
+  code: 'P2023',
+  clientVersion: '5.22.0',
+  meta: {
+    modelName: 'JournalEntry',
+    message: "Failed to convert '100.00' to 'Float' for the field 'debit'."
+  }
+}
+prisma:error 
+Invalid `prisma.journalEntry.findMany()` invocation:
+
+
+Inconsistent column data: Failed to convert '100.00' to 'Float' for the field 'debit'.
+Error fetching journal entries: PrismaClientKnownRequestError: 
+Invalid `prisma.journalEntry.findMany()` invocation:
+
+
+Inconsistent column data: Failed to convert '100.00' to 'Float' for the field 'debit'.
+    at $n.handleRequestError (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:121:7315)
+    at $n.handleAndLogRequestError (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:121:6623)
+    at $n.request (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:121:6307)
+    at async l (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:130:9633)
+    at async Promise.all (index 0)
+    at async GET (webpack-internal:///(rsc)/./app/api/accounting/journal/route.ts:166:34)
+    at async C:\Project\hris-maam-jhoy\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:57228
+    at async eT.execute (C:\Project\hris-maam-jhoy\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:46851)
+    at async eT.handle (C:\Project\hris-maam-jhoy\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:58760)
+    at async doRender (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1366:42)
+    at async cacheEntry.responseCache.get.routeKind (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1588:28)
+    at async DevServer.renderToResponseWithComponentsImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1496:28)
+    at async DevServer.renderPageComponent (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1924:24)
+    at async DevServer.renderToResponseImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1962:32)
+    at async DevServer.pipeImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:922:25)
+    at async NextNodeServer.handleCatchallRenderRequest (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\next-server.js:272:17)
+    at async DevServer.handleRequestImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:818:17)
+    at async C:\Project\hris-maam-jhoy\node_modules\next\dist\server\dev\next-dev-server.js:339:20
+    at async Span.traceAsyncFn (C:\Project\hris-maam-jhoy\node_modules\next\dist\trace\trace.js:154:20)
+    at async DevServer.handleRequest (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\dev\next-dev-server.js:336:24)
+    at async invokeRender (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\router-server.js:179:21)
+    at async handleRequest (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\router-server.js:359:24)
+    at async requestHandlerImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\router-server.js:383:13)
+    at async Server.requestListener (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\start-server.js:141:13) {
+  code: 'P2023',
+  clientVersion: '5.22.0',
+  meta: {
+    modelName: 'JournalEntry',
+    message: "Failed to convert '100.00' to 'Float' for the field 'debit'."
+  }
+}
+ GET /api/accounting/journal?page=1&pageSize=20 500 in 1573ms
+ GET /api/accounting/subsidiary-ledgers 200 in 1600ms
+ GET /api/accounting/accounts 200 in 4786ms
+prisma:error 
+Invalid `prisma.journalEntry.findMany()` invocation:
+
+
+Inconsistent column data: Failed to convert '100.00' to 'Float' for the field 'debit'.
+Error fetching journal entries: PrismaClientKnownRequestError: 
+Invalid `prisma.journalEntry.findMany()` invocation:
+
+
+Inconsistent column data: Failed to convert '100.00' to 'Float' for the field 'debit'.
+    at $n.handleRequestError (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:121:7315)
+    at $n.handleAndLogRequestError (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:121:6623)
+    at $n.request (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:121:6307)
+    at async l (C:\Project\hris-maam-jhoy\node_modules\@prisma\client\runtime\library.js:130:9633)
+    at async Promise.all (index 0)
+    at async GET (webpack-internal:///(rsc)/./app/api/accounting/journal/route.ts:166:34)
+    at async C:\Project\hris-maam-jhoy\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:57228
+    at async eT.execute (C:\Project\hris-maam-jhoy\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:46851)
+    at async eT.handle (C:\Project\hris-maam-jhoy\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:58760)
+    at async doRender (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1366:42)
+    at async cacheEntry.responseCache.get.routeKind (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1588:28)
+    at async DevServer.renderToResponseWithComponentsImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1496:28)
+    at async DevServer.renderPageComponent (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1924:24)
+    at async DevServer.renderToResponseImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:1962:32)
+    at async DevServer.pipeImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:922:25)
+    at async NextNodeServer.handleCatchallRenderRequest (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\next-server.js:272:17)
+    at async DevServer.handleRequestImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\base-server.js:818:17)
+    at async C:\Project\hris-maam-jhoy\node_modules\next\dist\server\dev\next-dev-server.js:339:20
+    at async Span.traceAsyncFn (C:\Project\hris-maam-jhoy\node_modules\next\dist\trace\trace.js:154:20)
+    at async DevServer.handleRequest (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\dev\next-dev-server.js:336:24)
+    at async invokeRender (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\router-server.js:179:21)
+    at async handleRequest (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\router-server.js:359:24)
+    at async requestHandlerImpl (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\router-server.js:383:13)
+    at async Server.requestListener (C:\Project\hris-maam-jhoy\node_modules\next\dist\server\lib\start-server.js:141:13) {
+  code: 'P2023',
+  clientVersion: '5.22.0',
+  meta: {
+    modelName: 'JournalEntry',
+    message: "Failed to convert '100.00' to 'Float' for the field 'debit'."
+  }
+}
+ GET /api/accounting/journal?page=1&pageSize=20 500 in 2293ms
+ GET /accounting/journal 200 in 1707ms
+ ○ Compiling /api/accounting/subsidiary-ledgers ...
+ ✓ Compiled /api/accounting/subsidiary-ledgers in 14s (835 modules)
+ ✓ Compiled (837 modules)
+ GET /api/accounting/journal?page=1&pageSize=20 200 in 16923ms
+ GET /api/branches 200 in 18573ms
+ GET /api/accounting/subsidiary-ledgers 200 in 18320ms
+ GET /api/branches 200 in 3666ms
+ GET /api/accounting/accounts 200 in 22251ms
+ ○ Compiling /api/water/bills ...
+ ✓ Compiled /api/water/bills in 1000ms (832 modules)
+ POST /api/water/bills 201 in 5122ms
+ ✓ Compiled /api/water/tenants in 347ms (834 modules)
+ ✓ Compiled (836 modules)
+ GET /api/water/bills 200 in 612ms
+ GET /api/water/tenants 200 in 761ms
+ GET /api/water/rates?isActive=true 200 in 870ms
+ GET /api/water/bills?tenantId=6a4dff328cbe91acec315d65 200 in 442ms
+ ○ Compiling /water/bills/[id]/print ...
+ ✓ Compiled /water/bills/[id]/print in 5.1s (1598 modules)
+ ✓ Compiled in 668ms (755 modules)
+ GET /water/bills/6af2cb9edbbc128001e30c8c/print 200 in 11392ms
+ ○ Compiling /api/users ...
+ ✓ Compiled /api/users in 512ms (845 modules)
+ ✓ Compiled (854 modules)
+ GET /api/branches 200 in 1426ms
+ GET /api/branches 200 in 164ms
+ GET /api/users 200 in 1618ms
+ GET /api/users 200 in 100ms
+ GET /api/water/bills/6af2cb9edbbc128001e30c8c 200 in 2185ms
+ GET /api/water/bills/6af2cb9edbbc128001e30c8c 200 in 754ms
+ ○ Compiling /accounting/expenses ...
+ ✓ Compiled /accounting/expenses in 4.4s (1570 modules)
+ ○ Compiling /api/accounting/subsidiary-ledgers ...
+ ✓ Compiled /api/accounting/subsidiary-ledgers in 711ms (839 modules)
+ ✓ Compiled (845 modules)
+ GET /api/accounting/subsidiary-ledgers 200 in 1490ms
+ GET /api/accounting/vendors 200 in 1584ms
+ GET /api/accounting/accounts 200 in 4881ms
+ GET /api/accounting/expenses?page=1&limit=10 200 in 5115ms
+ GET /api/accounting/expenses?page=2&limit=10 200 in 607ms
+ GET /api/accounting/expenses?page=3&limit=10 200 in 559ms
+ GET /api/accounting/expenses?page=4&limit=10 200 in 536ms
+ ○ Compiling /accounting/reports ...
+ ✓ Compiled /accounting/reports in 5.6s (1613 modules)
+ ✓ Compiled /api/accounting/reports/trial-balance in 367ms (847 modules)
+ GET /api/accounting/reports/trial-balance 200 in 685ms
+ GET /api/accounting/subsidiary-ledgers 200 in 232ms
+ ✓ Compiled /api/accounting/journal in 203ms (838 modules)
+ GET /api/accounting/accounts 200 in 2038ms
+ GET /api/accounting/journal?page=1&pageSize=20 200 in 2123ms
+ ○ Compiling /cusa/bills ...
+ ✓ Compiled /cusa/bills in 1243ms (806 modules)
+ ✓ Compiled /api/cusa/units in 316ms (840 modules)
+ ✓ Compiled (844 modules)
+ GET /api/cusa/units?status=OCCUPIED 200 in 1867ms
+ GET /api/cusa/rates?activeOnly=true 200 in 1871ms
+ GET /api/cusa/bills 200 in 2066ms
+ ○ Compiling /cusa/bills/[id]/print ...
+ ✓ Compiled /cusa/bills/[id]/print in 1242ms (1618 modules)
+ GET /cusa/bills/6af291849b3d637e154bb43b/print 200 in 2029ms
+ ✓ Compiled /api/cusa/bills/[id] in 235ms (855 modules)
+ ✓ Compiled (859 modules)
+ GET /api/branches 200 in 897ms
+ GET /api/users 200 in 917ms
+ GET /api/users 200 in 104ms
+ GET /api/branches 200 in 149ms
+ GET /api/cusa/bills/6af291849b3d637e154bb43b 200 in 1708ms
+ GET /api/cusa/bills/6af291849b3d637e154bb43b 200 in 505ms
+ GET /cusa/bills/6af2912a9b3d637e154bb43a/print 200 in 255ms
+ GET /api/branches 200 in 173ms
+ GET /api/users 200 in 187ms
+ GET /api/users 200 in 98ms
+ GET /api/branches 200 in 134ms
+ GET /api/cusa/bills/6af2912a9b3d637e154bb43a 200 in 441ms
+ GET /api/cusa/bills/6af2912a9b3d637e154bb43a 200 in 416ms
+ GET /cusa/bills/6af290979b3d637e154bb439/print 200 in 87ms
+ GET /api/users 200 in 160ms
+ GET /api/branches 200 in 182ms
+ GET /api/branches 200 in 87ms
+ GET /api/users 200 in 125ms
+ GET /api/cusa/bills/6af290979b3d637e154bb439 200 in 472ms
+ GET /api/cusa/bills/6af290979b3d637e154bb439 200 in 703ms
+ GET /cusa/bills/6af2907d9b3d637e154bb438/print 200 in 78ms
+ GET /api/users 200 in 174ms
+ GET /api/branches 200 in 175ms
+ GET /api/branches 200 in 116ms
+ GET /api/users 200 in 118ms
+ GET /api/cusa/bills/6af2907d9b3d637e154bb438 200 in 547ms
+ GET /api/cusa/bills/6af2907d9b3d637e154bb438 200 in 645ms

@@ -1,0 +1,108 @@
+{
+ "entries": [
+  {
+   "_id": {
+    "$oid": "6af2c2da3569fd6bb49bc623"
+   },
+   "date": {
+    "$date": "2026-10-05T00:00:00Z"
+   },
+   "description": "Diesel Max",
+   "reference": "JE-20261005-DEF456",
+   "status": "POSTED",
+   "branchId": {
+    "$oid": "6af2c2d93569fd6bb49bc61f"
+   },
+   "createdAt": {
+    "$date": "2026-11-10T15:08:10.027Z"
+   },
+   "updatedAt": {
+    "$date": "2026-11-10T15:08:10.027Z"
+   }
+  },
+  {
+   "_id": {
+    "$oid": "6af2c2da3569fd6bb49bc627"
+   },
+   "date": {
+    "$date": "2026-11-09T00:00:00Z"
+   },
+   "description": "Sack bags",
+   "reference": "JE-20261109-ABCDEF",
+   "status": "POSTED",
+   "branchId": {
+    "$oid": "6af2c2d93569fd6bb49bc61f"
+   },
+   "createdAt": {
+    "$date": "2026-11-10T15:08:10.161Z"
+   },
+   "updatedAt": {
+    "$date": "2026-11-10T15:08:10.161Z"
+   }
+  },
+  {
+   "_id": {
+    "$oid": "6af2c90d9c945b8c42afa5cf"
+   },
+   "date": {
+    "$date": "2026-01-15T00:00:00Z"
+   },
+   "description": "Sale",
+   "reference": "JE-20260115-ABC123",
+   "status": "POSTED",
+   "createdAt": {
+    "$date": "2026-11-10T15:34:33.428Z"
+   },
+   "updatedAt": {
+    "$date": "2026-11-10T15:34:33.428Z"
+   },
+   "branchId": {
+    "$oid": "6af2c9099c945b8c42afa5cd"
+   }
+  }
+ ],
+ "lines": [
+  {
+   "_id": {
+    "$oid": "6af2c90d9c945b8c42afa5d0"
+   },
+   "accountId": {
+    "$oid": "6af2c9099c945b8c42afa5cb"
+   },
+   "debit": {
+    "$numberDecimal": "100.00"
+   },
+   "credit": {
+    "$numberDecimal": "0.00"
+   },
+   "memo": "Sale",
+   "createdAt": {
+    "$date": "2026-11-10T15:34:33.428Z"
+   },
+   "entryId": {
+    "$oid": "6af2c90d9c945b8c42afa5cf"
+   }
+  },
+  {
+   "_id": {
+    "$oid": "6af2c90d9c945b8c42afa5d1"
+   },
+   "accountId": {
+    "$oid": "6af2c9099c945b8c42afa5cc"
+   },
+   "debit": {
+    "$numberDecimal": "0.00"
+   },
+   "credit": {
+    "$numberDecimal": "100.00"
+   },
+   "memo": "Sale",
+   "createdAt": {
+    "$date": "2026-11-10T15:34:33.428Z"
+   },
+   "entryId": {
+    "$oid": "6af2c90d9c945b8c42afa5cf"
+   }
+  }
+ ]
+}

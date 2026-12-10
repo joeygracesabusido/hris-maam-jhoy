@@ -55,7 +55,7 @@ export async function POST(request: Request) {
       )
     }
 
-    if (typeof amount !== 'number' || amount <= 0) {
+    if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) {
       return NextResponse.json({ error: 'Amount must be a positive number' }, { status: 400 })
     }
 
@@ -73,13 +73,25 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Bill is already fully paid' }, { status: 400 })
     }
 
+    if (bill.status === 'VOID') {
+      return NextResponse.json({ error: 'Cannot record payment on a void bill' }, { status: 400 })
+    }
+
     const tolerance = 0.01
-    if (Math.abs(amount - bill.totalAmount) > tolerance) {
+    if (bill.balance <= tolerance) {
+      return NextResponse.json({ error: 'Bill is already fully paid' }, { status: 400 })
+    }
+
+    if (amount - bill.balance > tolerance) {
       return NextResponse.json(
-        { error: `Full payment required. Bill total: ${bill.totalAmount}, received: ${amount}` },
+        { error: `Amount exceeds remaining balance. Balance: ${bill.balance}, received: ${amount}` },
         { status: 400 }
       )
     }
+
+    const newAmountPaid = Math.min(bill.amountPaid + amount, bill.totalAmount)
+    const newBalance = Math.max(0, Math.round((bill.totalAmount - newAmountPaid) * 100) / 100)
+    const newStatus = newBalance <= tolerance ? 'PAID' : 'PARTIAL'
 
     const manilaDate = getManilaDate()
     const sequence = await getNextCusaPaymentSequence(manilaDate)
@@ -101,9 +113,9 @@ export async function POST(request: Request) {
       await tx.cusaBill.update({
         where: { id: billId },
         data: {
-          amountPaid: bill.totalAmount,
-          balance: 0,
-          status: 'PAID',
+          amountPaid: newAmountPaid,
+          balance: newBalance,
+          status: newStatus,
         },
       })
 

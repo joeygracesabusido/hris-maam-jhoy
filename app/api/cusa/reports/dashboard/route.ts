@@ -34,7 +34,7 @@ export async function GET(request: Request) {
       totalBilled += bill.totalAmount
       collected += bill.amountPaid
 
-      if (bill.status === 'UNPAID' && bill.dueDate < now) {
+      if ((bill.status === 'UNPAID' || bill.status === 'PARTIAL') && bill.dueDate < now) {
         overdue += bill.totalAmount - bill.amountPaid
       }
     }

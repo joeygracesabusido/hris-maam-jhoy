@@ -74,11 +74,20 @@ export default function BillsPage() {
 
       if (Array.isArray(result)) {
         setGenSuccess(`Generated ${result.length} bill(s) successfully`)
+        setTimeout(() => { setShowGenerate(false); setGenSuccess('') }, 2000)
       } else {
-        setGenSuccess(result?.message || 'No bills generated')
-      }
+        const skipLines = (result?.skipped || [])
+          .map((s) => `${s.meterNo} (${s.tenant || 'no tenant'}): ${s.reason}`)
+          .join(' · ')
 
-      setTimeout(() => { setShowGenerate(false); setGenSuccess('') }, 2000)
+        if ((result?.created || []).length > 0) {
+          setGenSuccess(`Generated ${result.created.length} bill(s) successfully` + (skipLines ? ` · Skipped — ${skipLines}` : ''))
+          setTimeout(() => { setShowGenerate(false); setGenSuccess('') }, 2000)
+        } else {
+          // Nothing was billed: keep the modal open so the skip reasons stay visible
+          setGenSuccess('No new bills generated. ' + (skipLines ? `Skipped — ${skipLines}` : (result?.message || '')))
+        }
+      }
     } catch (err: unknown) {
       setGenError((err as { message?: string })?.message || 'Failed to generate bills')
     }

@@ -12,6 +12,7 @@ import { useTenants } from '@/hooks/use-water'
 const STATUS_BADGE: Record<string, string> = {
   PAID: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
   UNPAID: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
+  PARTIAL: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
   OVERDUE: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
 }
 
@@ -61,6 +62,7 @@ export default function CusaBillsPage() {
   }
 
   const [paymentForm, setPaymentForm] = useState({
+    amount: '',
     paymentDate: new Date().toISOString().split('T')[0],
     paymentMethod: 'Cash',
     referenceNo: '',
@@ -104,6 +106,7 @@ export default function CusaBillsPage() {
 
   const resetPaymentForm = () => {
     setPaymentForm({
+      amount: '',
       paymentDate: new Date().toISOString().split('T')[0],
       paymentMethod: 'Cash',
       referenceNo: '',
@@ -143,10 +146,20 @@ export default function CusaBillsPage() {
 
     if (!selectedBill) return
 
+    const amount = Number(paymentForm.amount)
+    if (!amount || amount <= 0) {
+      setError('Enter a valid payment amount')
+      return
+    }
+    if (amount > selectedBill.balance + 0.01) {
+      setError('Amount cannot exceed the remaining balance')
+      return
+    }
+
     try {
       await recordPayment.mutateAsync({
         billId: selectedBill.id,
-        amount: selectedBill.totalAmount,
+        amount,
         paymentDate: paymentForm.paymentDate,
         paymentMethod: paymentForm.paymentMethod,
         referenceNo: paymentForm.referenceNo || undefined,
@@ -192,6 +205,7 @@ export default function CusaBillsPage() {
   const openPaymentModal = (bill: CusaBill) => {
     setSelectedBill(bill)
     resetPaymentForm()
+    setPaymentForm((prev) => ({ ...prev, amount: bill.balance.toFixed(2) }))
     setShowPaymentModal(true)
   }
 
@@ -412,6 +426,7 @@ export default function CusaBillsPage() {
         >
           <option value="">All Statuses</option>
           <option value="PAID">Paid</option>
+          <option value="PARTIAL">Partial</option>
           <option value="UNPAID">Unpaid</option>
           <option value="OVERDUE">Overdue</option>
         </select>
@@ -494,7 +509,7 @@ export default function CusaBillsPage() {
                     >
                       <Pencil className="w-4 h-4" />
                     </button>
-                    {bill.status === 'UNPAID' && (
+                    {bill.status !== 'PAID' && bill.status !== 'VOID' && (
                       <button
                         onClick={() => openPaymentModal(bill)}
                         className="p-1.5 text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/30 rounded-lg"
@@ -783,8 +798,24 @@ export default function CusaBillsPage() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-gray-600 dark:text-gray-400">Amount Due:</span>
-                  <span className="font-medium text-lg dark:text-white">{formatCurrency(selectedBill.totalAmount)}</span>
+                  <span className="font-medium text-lg dark:text-white">{formatCurrency(selectedBill.balance)}</span>
                 </div>
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1 dark:text-gray-300">Amount to Pay *</label>
+                <input
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  max={selectedBill.balance}
+                  value={paymentForm.amount}
+                  onChange={(e) => setPaymentForm({ ...paymentForm, amount: e.target.value })}
+                  className="w-full px-3 py-2 border rounded-lg dark:bg-gray-900 dark:border-gray-700 dark:text-white"
+                  required
+                />
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                  Enter a partial amount, or leave the full balance to mark the bill as paid.
+                </p>
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1 dark:text-gray-300">Payment Date *</label>

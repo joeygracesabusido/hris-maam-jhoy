@@ -90,9 +90,13 @@ export async function POST(request: Request) {
 
     // Pre-filter meters that need billing (outside transaction to reduce tx duration)
     const metersToBill: Array<{ meter: typeof meters[number]; reading: { id: string; previousReading: number; currentReading: number; consumption: number } }> = []
+    const skipped: Array<{ meterNo: string; tenant: string; reason: string }> = []
 
     for (const meter of meters) {
-      if (!meter.tenantId) continue
+      if (!meter.tenantId) {
+        skipped.push({ meterNo: meter.meterNo, tenant: meter.tenant?.fullName || '', reason: 'No tenant assigned' })
+        continue
+      }
 
       const existingBill = await prisma.waterBill.findFirst({
         where: {
@@ -103,7 +107,10 @@ export async function POST(request: Request) {
         },
       })
 
-      if (existingBill) continue
+      if (existingBill) {
+        skipped.push({ meterNo: meter.meterNo, tenant: meter.tenant?.fullName || '', reason: `Already billed for ${billingMonth}/${billingYear}` })
+        continue
+      }
 
       const reading = await prisma.waterMeterReading.findFirst({
         where: {
@@ -113,7 +120,14 @@ export async function POST(request: Request) {
         orderBy: { readingDate: 'desc' },
       })
 
-      if (!reading || reading.consumption <= 0) continue
+      if (!reading) {
+        skipped.push({ meterNo: meter.meterNo, tenant: meter.tenant?.fullName || '', reason: `No meter reading dated within ${billingMonth}/${billingYear}` })
+        continue
+      }
+      if (reading.consumption <= 0) {
+        skipped.push({ meterNo: meter.meterNo, tenant: meter.tenant?.fullName || '', reason: 'Latest reading consumption is 0' })
+        continue
+      }
 
       metersToBill.push({ meter, reading })
     }
@@ -200,13 +214,24 @@ export async function POST(request: Request) {
       createdBills.push(bill)
     }
 
-    if (createdBills.length === 0) {
-      return NextResponse.json({ message: 'No new bills generated. All meters already billed or have no readings.' }, { status: 200 })
-    }
-
-    return NextResponse.json(createdBills, { status: 201 })
+    // Keep the 2xx/201 shape an object so zero-bill runs can never be silent:
+    // the frontend reads created/skipped to show exactly why nothing happened.
+    return NextResponse.json(
+      {
+        message: createdBills.length > 0 ? `Generated ${createdBills.length} bill(s)` : 'No new bills generated',
+        created: createdBills,
+        skipped,
+      },
+      { status: createdBills.length > 0 ? 201 : 200 }
+    )
   } catch (error) {
     console.error('Error generating bills:', error)
-    return NextResponse.json({ error: 'Failed to generate bills' }, { status: 500 })
+    // Surface the DB-level reason (e.g. Mongo code 121 document validation)
+    // instead of a generic message, so the dialog can show the real cause.
+    const detail = (error as { message?: string })?.message?.match(/Message: `([^`]+)`/)?.[1]
+    return NextResponse.json(
+      { error: detail ? `Failed to generate bills: ${detail}` : 'Failed to generate bills' },
+      { status: 500 }
+    )
   }
 }
