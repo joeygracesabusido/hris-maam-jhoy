@@ -218,7 +218,16 @@ export default function CusaBillsPage() {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
+      timeZone: 'Asia/Manila',
     })
+  }
+
+  // API returns payments desc by paymentDate, so [0] is the latest payment
+  const getLatestPayment = (bill: CusaBill) => bill.payments?.[0]
+
+  const getDatePaidLabel = (bill: CusaBill, emptyLabel = '—') => {
+    const p = getLatestPayment(bill)
+    return p ? formatDate(p.paymentDate) : emptyLabel
   }
 
   const getQuarterName = (quarter: number) => {
@@ -252,6 +261,7 @@ export default function CusaBillsPage() {
         Amount: b.totalAmount,
         Paid: b.amountPaid,
         Balance: b.balance,
+        'Date Paid': getDatePaidLabel(b, ''),
         Status: b.status,
         'Due Date': b.dueDate ? formatDate(b.dueDate) : '',
       }))
@@ -265,6 +275,7 @@ export default function CusaBillsPage() {
         Amount: rows.reduce((sum, b) => sum + b.totalAmount, 0),
         Paid: rows.reduce((sum, b) => sum + b.amountPaid, 0),
         Balance: rows.reduce((sum, b) => sum + b.balance, 0),
+        'Date Paid': '',
         Status: '',
         'Due Date': '',
       })
@@ -284,8 +295,8 @@ export default function CusaBillsPage() {
     const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'legal' })
     const pageWidth = doc.internal.pageSize.getWidth()
     const pageHeight = doc.internal.pageSize.getHeight()
-    const headers = ['No.', 'Bill No.', 'Unit', 'Tenant', 'Month', 'Quarter', 'Amount', 'Paid', 'Balance', 'Status']
-    const colWidths = [10, 30, 18, 80, 18, 24, 34, 34, 34, 24]
+    const headers = ['No.', 'Bill No.', 'Unit', 'Tenant', 'Month', 'Quarter', 'Amount', 'Paid', 'Balance', 'Date Paid', 'Status']
+    const colWidths = [10, 30, 16, 56, 16, 22, 32, 32, 32, 28, 24]
     const marginX = 10
     const rowHeight = 6
     let y = 12
@@ -360,7 +371,9 @@ export default function CusaBillsPage() {
       x += colWidths[7]
       doc.text(money(b.balance), x + colWidths[8] - 1.5, y + 4.2, { align: 'right' })
       x += colWidths[8]
-      doc.text(fitText(b.status, colWidths[9]), x + 1, y + 4.2)
+      doc.text(fitText(getDatePaidLabel(b), colWidths[9]), x + 1, y + 4.2)
+      x += colWidths[9]
+      doc.text(fitText(b.status, colWidths[10]), x + 1, y + 4.2)
       y += rowHeight
     })
 
@@ -467,8 +480,8 @@ export default function CusaBillsPage() {
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 dark:border-gray-100"></div>
         </div>
       ) : (
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border dark:border-gray-700 overflow-hidden">
-          <table className="w-full">
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border dark:border-gray-700 overflow-x-auto">
+          <table className="w-full min-w-[1100px]">
             <thead>
               <tr className="bg-gray-50 dark:bg-gray-900/50">
                 <th className="text-left px-4 py-3 font-medium text-sm text-gray-700 dark:text-gray-300">Bill No</th>
@@ -477,6 +490,8 @@ export default function CusaBillsPage() {
                 <th className="text-center px-4 py-3 font-medium text-sm text-gray-700 dark:text-gray-300">Quarter</th>
                 <th className="text-center px-4 py-3 font-medium text-sm text-gray-700 dark:text-gray-300">Month</th>
                 <th className="text-right px-4 py-3 font-medium text-sm text-gray-700 dark:text-gray-300">Amount</th>
+                <th className="text-right px-4 py-3 font-medium text-sm text-gray-700 dark:text-gray-300">Paid</th>
+                <th className="text-left px-4 py-3 font-medium text-sm text-gray-700 dark:text-gray-300">Date Paid</th>
                 <th className="text-center px-4 py-3 font-medium text-sm text-gray-700 dark:text-gray-300">Status</th>
                 <th className="text-left px-4 py-3 font-medium text-sm text-gray-700 dark:text-gray-300">Due Date</th>
                 <th className="text-right px-4 py-3 font-medium text-sm text-gray-700 dark:text-gray-300">Actions</th>
@@ -493,6 +508,8 @@ export default function CusaBillsPage() {
                   </td>
                   <td className="px-4 py-3 text-center dark:text-white">{getMonthName(bill.billingMonth)}</td>
                   <td className="px-4 py-3 text-right font-mono dark:text-white">{formatCurrency(bill.totalAmount)}</td>
+                  <td className="px-4 py-3 text-right font-mono dark:text-white">{formatCurrency(bill.amountPaid)}</td>
+                  <td className="px-4 py-3 text-sm text-gray-500 dark:text-gray-400">{getDatePaidLabel(bill)}</td>
                   <td className="px-4 py-3 text-center">
                     <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                       STATUS_BADGE[bill.status] || 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
@@ -540,7 +557,7 @@ export default function CusaBillsPage() {
               ))}
               {(!bills || bills.length === 0) && (
                 <tr>
-                  <td colSpan={9} className="px-4 py-8 text-center text-gray-500 dark:text-gray-400">No bills found</td>
+                  <td colSpan={11} className="px-4 py-8 text-center text-gray-500 dark:text-gray-400">No bills found</td>
                 </tr>
               )}
             </tbody>
